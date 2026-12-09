@@ -77,56 +77,61 @@ void main() {
       expect(repayments.length, greaterThanOrEqualTo(6));
     });
 
-    test('adding a full repayment settles target loan and updates dashboard',
-        () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'adding a full repayment settles target loan and updates dashboard',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      // Wait for initial async loads
-      await container.read(peopleProvider.notifier).load();
-      await container.read(lendingProvider.notifier).load();
-      await container.read(borrowingProvider.notifier).load();
-      await container.read(splitsProvider.notifier).load();
-      await container.read(repaymentsProvider.notifier).load();
+        // Wait for initial async loads
+        await container.read(peopleProvider.notifier).load();
+        await container.read(lendingProvider.notifier).load();
+        await container.read(borrowingProvider.notifier).load();
+        await container.read(splitsProvider.notifier).load();
+        await container.read(repaymentsProvider.notifier).load();
 
-      final initialSummary = container.read(dashboardSummaryProvider);
-      final targetLoan = container
-          .read(lendingProvider)
-          .firstWhere((l) => l.status == LoanStatus.active);
+        final initialSummary = container.read(dashboardSummaryProvider);
+        final targetLoan = container
+            .read(lendingProvider)
+            .firstWhere((l) => l.status == LoanStatus.active);
 
-      await container.read(repaymentsProvider.notifier).addRepayment(
-            RepaymentRecord(
-              id: 'test-rep-1',
-              targetType: RepaymentTargetType.lending,
-              targetId: targetLoan.id,
-              personId: targetLoan.personId,
-              principalPaid: targetLoan.principalAmount,
-              interestPaid: Decimal.zero,
-              totalPaid: targetLoan.principalAmount,
-              allocationType: RepaymentAllocationType.fullSettlement,
-              paymentMethod: PaymentMethod.bankTransfer,
-              paymentDate: DateTime.now(),
-              createdAt: DateTime.now(),
-            ),
-          );
+        await container
+            .read(repaymentsProvider.notifier)
+            .addRepayment(
+              RepaymentRecord(
+                id: 'test-rep-1',
+                targetType: RepaymentTargetType.lending,
+                targetId: targetLoan.id,
+                personId: targetLoan.personId,
+                principalPaid: targetLoan.principalAmount,
+                interestPaid: Decimal.zero,
+                totalPaid: targetLoan.principalAmount,
+                allocationType: RepaymentAllocationType.fullSettlement,
+                paymentMethod: PaymentMethod.bankTransfer,
+                paymentDate: DateTime.now(),
+                createdAt: DateTime.now(),
+              ),
+            );
 
-      final updatedLoan = container
-          .read(lendingProvider)
-          .firstWhere((l) => l.id == targetLoan.id);
-      expect(updatedLoan.status, LoanStatus.settled);
+        final updatedLoan = container
+            .read(lendingProvider)
+            .firstWhere((l) => l.id == targetLoan.id);
+        expect(updatedLoan.status, LoanStatus.settled);
 
-      final updatedSummary = container.read(dashboardSummaryProvider);
-      expect(
-        updatedSummary.principalReceivable <
-            initialSummary.principalReceivable,
-        isTrue,
-      );
-    });
+        final updatedSummary = container.read(dashboardSummaryProvider);
+        expect(
+          updatedSummary.principalReceivable <
+              initialSummary.principalReceivable,
+          isTrue,
+        );
+      },
+    );
   });
 
   group('LendLedger UI smoke test', () {
-    testWidgets('Splash -> Login -> Dashboard navigation shows KPIs',
-        (tester) async {
+    testWidgets('Splash -> Login -> Dashboard navigation shows KPIs', (
+      tester,
+    ) async {
       await tester.pumpWidget(const ProviderScope(child: LendLedgerApp()));
       await tester.pumpAndSettle();
 

@@ -29,8 +29,10 @@ class PersonDetailsScreen extends ConsumerWidget {
       );
     }
 
-    final lendings =
-        ref.watch(lendingProvider).where((l) => l.personId == personId).toList();
+    final lendings = ref
+        .watch(lendingProvider)
+        .where((l) => l.personId == personId)
+        .toList();
     final borrowings = ref
         .watch(borrowingProvider)
         .where((b) => b.personId == personId)
@@ -46,10 +48,14 @@ class PersonDetailsScreen extends ConsumerWidget {
     final settings = ref.watch(settingsProvider);
     final currency = settings.currencyCode;
 
-    final totalLent =
-        lendings.fold(Decimal.zero, (s, l) => s + l.principalAmount);
-    final totalBorrowed =
-        borrowings.fold(Decimal.zero, (s, b) => s + b.principalAmount);
+    final totalLent = lendings.fold(
+      Decimal.zero,
+      (s, l) => s + l.principalAmount,
+    );
+    final totalBorrowed = borrowings.fold(
+      Decimal.zero,
+      (s, b) => s + b.principalAmount,
+    );
     var splitPending = Decimal.zero;
     for (final s in splits) {
       for (final p in s.participants.where((p) => p.personId == personId)) {
@@ -139,12 +145,16 @@ class PersonDetailsScreen extends ConsumerWidget {
             const SizedBox(height: 12),
             SummaryHeaderStrip(
               leftLabel: 'Total Lent',
-              leftValue: AppFormatters.formatCurrency(totalLent,
-                  currencyCode: currency),
+              leftValue: AppFormatters.formatCurrency(
+                totalLent,
+                currencyCode: currency,
+              ),
               leftColor: AppColors.lent,
               rightLabel: 'Total Borrowed',
-              rightValue: AppFormatters.formatCurrency(totalBorrowed,
-                  currencyCode: currency),
+              rightValue: AppFormatters.formatCurrency(
+                totalBorrowed,
+                currencyCode: currency,
+              ),
               rightColor: AppColors.borrowed,
             ),
             if (splitPending > Decimal.zero) ...[
@@ -153,11 +163,15 @@ class PersonDetailsScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                      horizontal: 16,
+                      vertical: 10,
+                    ),
                     child: KeyValueRow(
                       label: 'Pending Split Share',
-                      value: AppFormatters.formatCurrency(splitPending,
-                          currencyCode: currency),
+                      value: AppFormatters.formatCurrency(
+                        splitPending,
+                        currencyCode: currency,
+                      ),
                       valueColor: AppColors.accent,
                       bold: true,
                     ),
@@ -201,8 +215,10 @@ class PersonDetailsScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    child: Text('No lending records.',
-                        style: TextStyle(fontSize: 13, color: Colors.grey)),
+                    child: Text(
+                      'No lending records.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
                   ),
                 ],
               )
@@ -212,10 +228,14 @@ class PersonDetailsScreen extends ConsumerWidget {
                   for (final l in lendings)
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       onTap: () => context.push('/lending/${l.id}'),
-                      title: Text(l.title,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(
+                        l.title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text(
                         'Due ${AppFormatters.formatDate(l.dueDate, pattern: settings.dateFormat)}',
                         style: const TextStyle(fontSize: 12),
@@ -225,8 +245,10 @@ class PersonDetailsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            AppFormatters.formatCurrency(l.principalAmount,
-                                currencyCode: currency),
+                            AppFormatters.formatCurrency(
+                              l.principalAmount,
+                              currencyCode: currency,
+                            ),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.lent,
@@ -250,8 +272,10 @@ class PersonDetailsScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    child: Text('No borrowing records.',
-                        style: TextStyle(fontSize: 13, color: Colors.grey)),
+                    child: Text(
+                      'No borrowing records.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
                   ),
                 ],
               )
@@ -261,10 +285,14 @@ class PersonDetailsScreen extends ConsumerWidget {
                   for (final b in borrowings)
                     ListTile(
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
                       onTap: () => context.push('/borrowing/${b.id}'),
-                      title: Text(b.title,
-                          style: const TextStyle(fontWeight: FontWeight.w600)),
+                      title: Text(
+                        b.title,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
                       subtitle: Text(
                         'Due ${AppFormatters.formatDate(b.dueDate, pattern: settings.dateFormat)}',
                         style: const TextStyle(fontSize: 12),
@@ -274,8 +302,10 @@ class PersonDetailsScreen extends ConsumerWidget {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Text(
-                            AppFormatters.formatCurrency(b.principalAmount,
-                                currencyCode: currency),
+                            AppFormatters.formatCurrency(
+                              b.principalAmount,
+                              currencyCode: currency,
+                            ),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.borrowed,
@@ -299,55 +329,63 @@ class PersonDetailsScreen extends ConsumerWidget {
                 children: [
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    child: Text('No repayments recorded yet.',
-                        style: TextStyle(fontSize: 13, color: Colors.grey)),
+                    child: Text(
+                      'No repayments recorded yet.',
+                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                    ),
                   ),
                 ],
               )
             else
-            GroupedCard(
-              children: [
-                for (final r in repayments)
-                  ListTile(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                    onTap: () => showRepaymentReceiptSheet(
-                      context,
-                      repayment: r,
-                      contactName: person.name,
-                      currencyCode: currency,
-                      dateFormat: settings.dateFormat,
+              GroupedCard(
+                children: [
+                  for (final r in repayments)
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 4,
+                      ),
+                      onTap: () => showRepaymentReceiptSheet(
+                        context,
+                        repayment: r,
+                        contactName: person.name,
+                        currencyCode: currency,
+                        dateFormat: settings.dateFormat,
+                      ),
+                      leading: Icon(
+                        r.targetType == RepaymentTargetType.borrowing
+                            ? Icons.north_east_rounded
+                            : Icons.south_west_rounded,
+                        color: r.targetType == RepaymentTargetType.borrowing
+                            ? AppColors.borrowed
+                            : AppColors.lent,
+                        size: 19,
+                      ),
+                      title: Text(
+                        r.referenceNote.isNotEmpty
+                            ? r.referenceNote
+                            : 'Repayment (${r.targetType.name})',
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        AppFormatters.formatDate(
+                          r.paymentDate,
+                          pattern: settings.dateFormat,
+                        ),
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      trailing: Text(
+                        AppFormatters.formatCurrency(
+                          r.totalPaid,
+                          currencyCode: currency,
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
                     ),
-                    leading: Icon(
-                      r.targetType == RepaymentTargetType.borrowing
-                          ? Icons.north_east_rounded
-                          : Icons.south_west_rounded,
-                      color: r.targetType == RepaymentTargetType.borrowing
-                          ? AppColors.borrowed
-                          : AppColors.lent,
-                      size: 19,
-                    ),
-                    title: Text(
-                      r.referenceNote.isNotEmpty
-                          ? r.referenceNote
-                          : 'Repayment (${r.targetType.name})',
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    subtitle: Text(
-                      AppFormatters.formatDate(r.paymentDate,
-                          pattern: settings.dateFormat),
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    trailing: Text(
-                      AppFormatters.formatCurrency(r.totalPaid,
-                          currencyCode: currency),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-              ],
-            ),
-        ],
-      ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -56,10 +56,14 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
 
     var receivable = Decimal.zero;
     for (final l in lendings.where(
-        (e) => e.personId == personId && e.status != LoanStatus.settled)) {
+      (e) => e.personId == personId && e.status != LoanStatus.settled,
+    )) {
       final paidP = repayments
-          .where((r) =>
-              r.targetType == RepaymentTargetType.lending && r.targetId == l.id)
+          .where(
+            (r) =>
+                r.targetType == RepaymentTargetType.lending &&
+                r.targetId == l.id,
+          )
           .fold(Decimal.zero, (s, r) => s + r.principalPaid);
       final rem = l.principalAmount - paidP;
       if (rem > Decimal.zero) receivable += rem;
@@ -72,11 +76,14 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
 
     var payable = Decimal.zero;
     for (final b in borrowings.where(
-        (e) => e.personId == personId && e.status != LoanStatus.settled)) {
+      (e) => e.personId == personId && e.status != LoanStatus.settled,
+    )) {
       final paidP = repayments
-          .where((r) =>
-              r.targetType == RepaymentTargetType.borrowing &&
-              r.targetId == b.id)
+          .where(
+            (r) =>
+                r.targetType == RepaymentTargetType.borrowing &&
+                r.targetId == b.id,
+          )
           .fold(Decimal.zero, (s, r) => s + r.principalPaid);
       final rem = b.principalAmount - paidP;
       if (rem > Decimal.zero) payable += rem;
@@ -97,7 +104,8 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
 
     final query = _searchCtrl.text.trim().toLowerCase();
     final filtered = people.where((p) {
-      final matchesQuery = query.isEmpty ||
+      final matchesQuery =
+          query.isEmpty ||
           p.name.toLowerCase().contains(query) ||
           p.email.toLowerCase().contains(query) ||
           p.phone.contains(query);
@@ -172,13 +180,15 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                                   final color = net > Decimal.zero
                                       ? AppColors.lent
                                       : (net < Decimal.zero
-                                          ? AppColors.borrowed
-                                          : Colors.grey);
+                                            ? AppColors.borrowed
+                                            : Colors.grey);
                                   return ListTile(
                                     dense: true,
                                     visualDensity: VisualDensity.compact,
                                     contentPadding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 3),
+                                      horizontal: 14,
+                                      vertical: 3,
+                                    ),
                                     onTap: () =>
                                         context.push('/people/${person.id}'),
                                     leading: PersonAvatar(person: person),
@@ -210,7 +220,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                                             color: color,
                                             fontSize: 14,
                                             fontFeatures: const [
-                                              FontFeature.tabularFigures()
+                                              FontFeature.tabularFigures(),
                                             ],
                                           ),
                                         ),
@@ -219,8 +229,8 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                                           net > Decimal.zero
                                               ? 'Owes you'
                                               : (net < Decimal.zero
-                                                  ? 'You owe'
-                                                  : 'Settled'),
+                                                    ? 'You owe'
+                                                    : 'Settled'),
                                           style: const TextStyle(
                                             fontSize: 11,
                                             color: Colors.grey,

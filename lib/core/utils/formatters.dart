@@ -147,7 +147,9 @@ class IndianCurrencyInputFormatter extends TextInputFormatter {
       }
     }
 
-    final formatted = AppFormatters.formatIndianNumberString(sanitized.toString());
+    final formatted = AppFormatters.formatIndianNumberString(
+      sanitized.toString(),
+    );
 
     // Map significantBeforeCursor back to an offset in formatted text.
     var newCursor = 0;

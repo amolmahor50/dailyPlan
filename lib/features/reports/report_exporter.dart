@@ -75,12 +75,20 @@ class ReportExporter {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.start,
                       children: [
-                        pw.Text(e.key,
-                            style: const pw.TextStyle(
-                                fontSize: 9, color: PdfColors.grey700)),
-                        pw.Text(e.value,
-                            style: pw.TextStyle(
-                                fontSize: 12, fontWeight: pw.FontWeight.bold)),
+                        pw.Text(
+                          e.key,
+                          style: const pw.TextStyle(
+                            fontSize: 9,
+                            color: PdfColors.grey700,
+                          ),
+                        ),
+                        pw.Text(
+                          e.value,
+                          style: pw.TextStyle(
+                            fontSize: 12,
+                            fontWeight: pw.FontWeight.bold,
+                          ),
+                        ),
                       ],
                     ),
                   ),
@@ -106,8 +114,10 @@ class ReportExporter {
     );
 
     final dir = await getTemporaryDirectory();
-    final safeName =
-        data.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    final safeName = data.title.toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]+'),
+      '_',
+    );
     final file = File('${dir.path}/lendledger_$safeName.pdf');
     await file.writeAsBytes(await doc.save());
     return file;
@@ -266,8 +276,10 @@ class ReportExporter {
     final byteData = await image.toByteData(format: ui.ImageByteFormat.png);
 
     final dir = await getTemporaryDirectory();
-    final safeName =
-        data.title.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), '_');
+    final safeName = data.title.toLowerCase().replaceAll(
+      RegExp(r'[^a-z0-9]+'),
+      '_',
+    );
     final file = File('${dir.path}/lendledger_$safeName.png');
     if (byteData != null) {
       await file.writeAsBytes(byteData.buffer.asUint8List());

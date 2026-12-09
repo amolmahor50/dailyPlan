@@ -74,9 +74,9 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
     final isEdit = widget.editId != null;
     final existing = isEdit
         ? ref
-            .watch(lendingProvider)
-            .where((l) => l.id == widget.editId)
-            .firstOrNull
+              .watch(lendingProvider)
+              .where((l) => l.id == widget.editId)
+              .firstOrNull
         : null;
 
     if (!_initialized) {
@@ -96,7 +96,8 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
         _startDate = existing.startDate;
         _dueDate = existing.dueDate;
       } else {
-        _personId = widget.initialPersonId ??
+        _personId =
+            widget.initialPersonId ??
             (people.isNotEmpty ? people.first.id : null);
       }
       _initialized = true;
@@ -136,8 +137,10 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                     message: 'Import from Phone Contacts',
                     child: InkWell(
                       onTap: () async {
-                        final imported =
-                            await importSystemContact(context, ref);
+                        final imported = await importSystemContact(
+                          context,
+                          ref,
+                        );
                         if (imported != null && mounted) {
                           setState(() => _personId = imported.id);
                         }
@@ -150,10 +153,14 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                           color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.3)),
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                          ),
                         ),
-                        child: const Icon(Icons.contacts_outlined,
-                            size: 18, color: AppColors.primary),
+                        child: const Icon(
+                          Icons.contacts_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -175,8 +182,9 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                 controller: _principalCtrl,
                 isNumeric: true,
                 isCurrency: true,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final d = DecimalUtils.parse(v ?? '');
@@ -208,7 +216,7 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                         label: 'Interest Type *',
                         items: const [
                           InterestType.simple,
-                          InterestType.compound
+                          InterestType.compound,
                         ],
                         value: _interestType,
                         itemLabel: (t) =>
@@ -240,8 +248,9 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                   controller: _rateCtrl,
                   isNumeric: true,
                   suffixText: '%',
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   onChanged: (_) => setState(() {}),
                   validator: (v) {
                     final d = DecimalUtils.parse(v ?? '');
@@ -256,8 +265,10 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                   Expanded(
                     child: LedgerDateField(
                       label: 'Start Date *',
-                      formattedDate: AppFormatters.formatDate(_startDate,
-                          pattern: settings.dateFormat),
+                      formattedDate: AppFormatters.formatDate(
+                        _startDate,
+                        pattern: settings.dateFormat,
+                      ),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
@@ -273,8 +284,10 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                   Expanded(
                     child: LedgerDateField(
                       label: 'Due Date *',
-                      formattedDate: AppFormatters.formatDate(_dueDate,
-                          pattern: settings.dateFormat),
+                      formattedDate: AppFormatters.formatDate(
+                        _dueDate,
+                        pattern: settings.dateFormat,
+                      ),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
@@ -291,8 +304,10 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
               if (_withInterest) ...[
                 const SizedBox(height: 14),
                 LedgerCard(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   color: AppColors.lent.withValues(alpha: 0.06),
                   child: KeyValueRow(
                     label: 'Estimated Interest by Due Date',
@@ -322,18 +337,21 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                         }
                         setState(() => _isSaving = true);
                         await Future<void>.delayed(
-                            const Duration(milliseconds: 220));
+                          const Duration(milliseconds: 220),
+                        );
                         final record = LendingRecord(
                           id: existing?.id ?? const Uuid().v4(),
                           personId: _personId!,
                           title: _titleCtrl.text.trim(),
-                          principalAmount:
-                              DecimalUtils.parse(_principalCtrl.text),
+                          principalAmount: DecimalUtils.parse(
+                            _principalCtrl.text,
+                          ),
                           interestRate: _withInterest
                               ? DecimalUtils.parse(_rateCtrl.text)
                               : Decimal.zero,
-                          interestType:
-                              _withInterest ? _interestType : InterestType.none,
+                          interestType: _withInterest
+                              ? _interestType
+                              : InterestType.none,
                           interestFrequency: _frequency,
                           startDate: _startDate,
                           dueDate: _dueDate,
@@ -352,9 +370,11 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(isEdit
-                                  ? 'Lending record updated'
-                                  : 'Lending record created'),
+                              content: Text(
+                                isEdit
+                                    ? 'Lending record updated'
+                                    : 'Lending record created',
+                              ),
                             ),
                           );
                           context.pop();

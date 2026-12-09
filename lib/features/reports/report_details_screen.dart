@@ -73,15 +73,23 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
         raw = ReportData(
           title: 'Lending Report',
           subtitle: '${lendings.length} lending records',
-          headers: const ['Title', 'Borrower', 'Principal', 'Interest', 'Status'],
+          headers: const [
+            'Title',
+            'Borrower',
+            'Principal',
+            'Interest',
+            'Status',
+          ],
           rows: lendings
-              .map((l) => ReportRow([
-                    l.title,
-                    personName(l.personId),
-                    fmt(l.principalAmount),
-                    fmt(l.accruedInterest()),
-                    l.status.name.toUpperCase(),
-                  ]))
+              .map(
+                (l) => ReportRow([
+                  l.title,
+                  personName(l.personId),
+                  fmt(l.principalAmount),
+                  fmt(l.accruedInterest()),
+                  l.status.name.toUpperCase(),
+                ]),
+              )
               .toList(),
           summaryPairs: [
             MapEntry('Total Lent', fmt(summary.totalLentPrincipal)),
@@ -97,13 +105,15 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
           subtitle: '${borrowings.length} borrowing records',
           headers: const ['Title', 'Lender', 'Principal', 'Interest', 'Status'],
           rows: borrowings
-              .map((b) => ReportRow([
-                    b.title,
-                    personName(b.personId),
-                    fmt(b.principalAmount),
-                    fmt(b.accruedInterest()),
-                    b.status.name.toUpperCase(),
-                  ]))
+              .map(
+                (b) => ReportRow([
+                  b.title,
+                  personName(b.personId),
+                  fmt(b.principalAmount),
+                  fmt(b.accruedInterest()),
+                  b.status.name.toUpperCase(),
+                ]),
+              )
               .toList(),
           summaryPairs: [
             MapEntry('Total Borrowed', fmt(summary.totalBorrowedPrincipal)),
@@ -117,17 +127,20 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
         final rows = <ReportRow>[];
         var totalEntries = 0;
         for (final s in splits) {
-          final entryCount =
-              s.resolvedEntries.isNotEmpty ? s.resolvedEntries.length : 1;
+          final entryCount = s.resolvedEntries.isNotEmpty
+              ? s.resolvedEntries.length
+              : 1;
           totalEntries += entryCount;
-          rows.add(ReportRow([
-            s.title,
-            '$entryCount ${entryCount == 1 ? 'entry' : 'entries'}',
-            '${s.participants.length} people',
-            fmt(s.totalAmount),
-            fmt(s.totalPaid),
-            fmt(s.totalReceivable),
-          ]));
+          rows.add(
+            ReportRow([
+              s.title,
+              '$entryCount ${entryCount == 1 ? 'entry' : 'entries'}',
+              '${s.participants.length} people',
+              fmt(s.totalAmount),
+              fmt(s.totalPaid),
+              fmt(s.totalReceivable),
+            ]),
+          );
         }
         raw = ReportData(
           title: 'Shared Expenses Report',
@@ -151,18 +164,22 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
 
       case 'interest':
         final rows = <ReportRow>[
-          ...lendings.map((l) => ReportRow([
-                'Lending',
-                '${l.title} (${personName(l.personId)})',
-                '${l.interestRate}% ${l.interestType.name}',
-                fmt(l.accruedInterest()),
-              ])),
-          ...borrowings.map((b) => ReportRow([
-                'Borrowing',
-                '${b.title} (${personName(b.personId)})',
-                '${b.interestRate}% ${b.interestType.name}',
-                fmt(b.accruedInterest()),
-              ])),
+          ...lendings.map(
+            (l) => ReportRow([
+              'Lending',
+              '${l.title} (${personName(l.personId)})',
+              '${l.interestRate}% ${l.interestType.name}',
+              fmt(l.accruedInterest()),
+            ]),
+          ),
+          ...borrowings.map(
+            (b) => ReportRow([
+              'Borrowing',
+              '${b.title} (${personName(b.personId)})',
+              '${b.interestRate}% ${b.interestType.name}',
+              fmt(b.accruedInterest()),
+            ]),
+          ),
         ];
         raw = ReportData(
           title: 'Interest Report',
@@ -180,19 +197,31 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
         raw = ReportData(
           title: 'Repayment Report',
           subtitle: '${repayments.length} repayment entries',
-          headers: const ['Date', 'Contact', 'Type', 'Principal', 'Interest', 'Total'],
+          headers: const [
+            'Date',
+            'Contact',
+            'Type',
+            'Principal',
+            'Interest',
+            'Total',
+          ],
           rows: repayments
-              .map((r) => ReportRow([
-                    fmtDate(r.paymentDate),
-                    personName(r.personId),
-                    r.targetType.name,
-                    fmt(r.principalPaid),
-                    fmt(r.interestPaid),
-                    fmt(r.totalPaid),
-                  ]))
+              .map(
+                (r) => ReportRow([
+                  fmtDate(r.paymentDate),
+                  personName(r.personId),
+                  r.targetType.name,
+                  fmt(r.principalPaid),
+                  fmt(r.interestPaid),
+                  fmt(r.totalPaid),
+                ]),
+              )
               .toList(),
           summaryPairs: [
-            MapEntry('Repayments Received', fmt(summary.totalRepaymentsReceived)),
+            MapEntry(
+              'Repayments Received',
+              fmt(summary.totalRepaymentsReceived),
+            ),
             MapEntry('Repayments Paid', fmt(summary.totalRepaymentsPaid)),
           ],
         );
@@ -204,14 +233,26 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
           subtitle: 'Complete portfolio summary',
           headers: const ['Category', 'Amount'],
           rows: [
-            ReportRow(['Total Lent Principal', fmt(summary.totalLentPrincipal)]),
-            ReportRow(['Total Borrowed Principal', fmt(summary.totalBorrowedPrincipal)]),
-            ReportRow(['Principal Receivable', fmt(summary.principalReceivable)]),
+            ReportRow([
+              'Total Lent Principal',
+              fmt(summary.totalLentPrincipal),
+            ]),
+            ReportRow([
+              'Total Borrowed Principal',
+              fmt(summary.totalBorrowedPrincipal),
+            ]),
+            ReportRow([
+              'Principal Receivable',
+              fmt(summary.principalReceivable),
+            ]),
             ReportRow(['Principal Payable', fmt(summary.principalPayable)]),
             ReportRow(['Interest Receivable', fmt(summary.interestReceivable)]),
             ReportRow(['Interest Payable', fmt(summary.interestPayable)]),
             ReportRow(['Split Receivable', fmt(summary.splitReceivable)]),
-            ReportRow(['Repayments Received', fmt(summary.totalRepaymentsReceived)]),
+            ReportRow([
+              'Repayments Received',
+              fmt(summary.totalRepaymentsReceived),
+            ]),
             ReportRow(['Repayments Paid', fmt(summary.totalRepaymentsPaid)]),
           ],
           summaryPairs: [
@@ -224,8 +265,7 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
 
     if (_query.isEmpty) return raw;
     final filteredRows = raw.rows
-        .where((r) =>
-            r.cells.any((c) => c.toLowerCase().contains(_query)))
+        .where((r) => r.cells.any((c) => c.toLowerCase().contains(_query)))
         .toList();
     return ReportData(
       title: raw.title,
@@ -288,8 +328,10 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
               ),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined,
-                    color: AppColors.borrowed),
+                leading: const Icon(
+                  Icons.picture_as_pdf_outlined,
+                  color: AppColors.borrowed,
+                ),
                 title: const Text('Share as PDF'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -298,8 +340,10 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.image_outlined,
-                    color: AppColors.primaryAccent),
+                leading: const Icon(
+                  Icons.image_outlined,
+                  color: AppColors.primaryAccent,
+                ),
                 title: const Text('Share as Image'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -308,8 +352,10 @@ class _ReportDetailsScreenState extends ConsumerState<ReportDetailsScreen> {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.text_snippet_outlined,
-                    color: AppColors.lent),
+                leading: const Icon(
+                  Icons.text_snippet_outlined,
+                  color: AppColors.lent,
+                ),
                 title: const Text('Share as Text'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -529,17 +575,19 @@ class _ReportRowTile extends StatelessWidget {
     final metricRows = <Widget>[];
     for (var i = 0; i < middlePairs.length; i += 2) {
       final first = middlePairs[i];
-      final second =
-          (i + 1 < middlePairs.length) ? middlePairs[i + 1] : null;
+      final second = (i + 1 < middlePairs.length) ? middlePairs[i + 1] : null;
       metricRows.add(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(child: _MetricPair(label: first.key, value: first.value)),
+            Expanded(
+              child: _MetricPair(label: first.key, value: first.value),
+            ),
             if (second != null) ...[
               const SizedBox(width: 12),
               Expanded(
-                  child: _MetricPair(label: second.key, value: second.value)),
+                child: _MetricPair(label: second.key, value: second.value),
+              ),
             ] else
               const Expanded(child: SizedBox.shrink()),
           ],

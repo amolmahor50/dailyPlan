@@ -14,12 +14,24 @@ import '../repositories/repository_interfaces.dart';
 // Repository Providers (Swap these with API implementations in production)
 // ---------------------------------------------------------------------------
 
-final peopleRepoProvider = Provider<PeopleRepository>((ref) => MockPeopleRepository());
-final lendingRepoProvider = Provider<LendingRepository>((ref) => MockLendingRepository());
-final borrowingRepoProvider = Provider<BorrowingRepository>((ref) => MockBorrowingRepository());
-final splitRepoProvider = Provider<SplitRepository>((ref) => MockSplitRepository());
-final repaymentRepoProvider = Provider<RepaymentRepository>((ref) => MockRepaymentRepository());
-final settingsRepoProvider = Provider<SettingsRepository>((ref) => MockSettingsRepository());
+final peopleRepoProvider = Provider<PeopleRepository>(
+  (ref) => MockPeopleRepository(),
+);
+final lendingRepoProvider = Provider<LendingRepository>(
+  (ref) => MockLendingRepository(),
+);
+final borrowingRepoProvider = Provider<BorrowingRepository>(
+  (ref) => MockBorrowingRepository(),
+);
+final splitRepoProvider = Provider<SplitRepository>(
+  (ref) => MockSplitRepository(),
+);
+final repaymentRepoProvider = Provider<RepaymentRepository>(
+  (ref) => MockRepaymentRepository(),
+);
+final settingsRepoProvider = Provider<SettingsRepository>(
+  (ref) => MockSettingsRepository(),
+);
 
 // ---------------------------------------------------------------------------
 // State Notifiers
@@ -58,7 +70,9 @@ class PeopleNotifier extends StateNotifier<List<Person>> {
   }
 }
 
-final peopleProvider = StateNotifierProvider<PeopleNotifier, List<Person>>((ref) {
+final peopleProvider = StateNotifierProvider<PeopleNotifier, List<Person>>((
+  ref,
+) {
   return PeopleNotifier(ref.watch(peopleRepoProvider));
 });
 
@@ -97,8 +111,8 @@ class LendingNotifier extends StateNotifier<List<LendingRecord>> {
 
 final lendingProvider =
     StateNotifierProvider<LendingNotifier, List<LendingRecord>>((ref) {
-  return LendingNotifier(ref.watch(lendingRepoProvider));
-});
+      return LendingNotifier(ref.watch(lendingRepoProvider));
+    });
 
 class BorrowingNotifier extends StateNotifier<List<BorrowingRecord>> {
   BorrowingNotifier(this._repo) : super([]) {
@@ -135,8 +149,8 @@ class BorrowingNotifier extends StateNotifier<List<BorrowingRecord>> {
 
 final borrowingProvider =
     StateNotifierProvider<BorrowingNotifier, List<BorrowingRecord>>((ref) {
-  return BorrowingNotifier(ref.watch(borrowingRepoProvider));
-});
+      return BorrowingNotifier(ref.watch(borrowingRepoProvider));
+    });
 
 class SplitsNotifier extends StateNotifier<List<SplitExpense>> {
   SplitsNotifier(this._repo) : super([]) {
@@ -173,8 +187,8 @@ class SplitsNotifier extends StateNotifier<List<SplitExpense>> {
 
 final splitsProvider =
     StateNotifierProvider<SplitsNotifier, List<SplitExpense>>((ref) {
-  return SplitsNotifier(ref.watch(splitRepoProvider));
-});
+      return SplitsNotifier(ref.watch(splitRepoProvider));
+    });
 
 class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
   RepaymentsNotifier(this._repo, this._ref) : super([]) {
@@ -198,9 +212,11 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
       if (idx != -1) {
         final target = lendings[idx];
         final allForLoan = state
-            .where((r) =>
-                r.targetType == RepaymentTargetType.lending &&
-                r.targetId == target.id)
+            .where(
+              (r) =>
+                  r.targetType == RepaymentTargetType.lending &&
+                  r.targetId == target.id,
+            )
             .toList();
         final paidPrincipal = allForLoan.fold(
           Decimal.zero,
@@ -213,11 +229,14 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
         final accrued = target.accruedInterest();
         final remPrincipal = target.principalAmount - paidPrincipal;
         final remInterest = accrued - paidInterest;
-        final isSettled = repayment.allocationType ==
+        final isSettled =
+            repayment.allocationType ==
                 RepaymentAllocationType.fullSettlement ||
             (remPrincipal <= Decimal.zero && remInterest <= Decimal.zero);
 
-        await _ref.read(lendingProvider.notifier).update(
+        await _ref
+            .read(lendingProvider.notifier)
+            .update(
               target.copyWith(
                 status: isSettled ? LoanStatus.settled : LoanStatus.partial,
               ),
@@ -229,9 +248,11 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
       if (idx != -1) {
         final target = borrowings[idx];
         final allForLoan = state
-            .where((r) =>
-                r.targetType == RepaymentTargetType.borrowing &&
-                r.targetId == target.id)
+            .where(
+              (r) =>
+                  r.targetType == RepaymentTargetType.borrowing &&
+                  r.targetId == target.id,
+            )
             .toList();
         final paidPrincipal = allForLoan.fold(
           Decimal.zero,
@@ -244,11 +265,14 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
         final accrued = target.accruedInterest();
         final remPrincipal = target.principalAmount - paidPrincipal;
         final remInterest = accrued - paidInterest;
-        final isSettled = repayment.allocationType ==
+        final isSettled =
+            repayment.allocationType ==
                 RepaymentAllocationType.fullSettlement ||
             (remPrincipal <= Decimal.zero && remInterest <= Decimal.zero);
 
-        await _ref.read(borrowingProvider.notifier).update(
+        await _ref
+            .read(borrowingProvider.notifier)
+            .update(
               target.copyWith(
                 status: isSettled ? LoanStatus.settled : LoanStatus.partial,
               ),
@@ -264,13 +288,16 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
           if (p.id == repayment.participantId) {
             final newPaid = p.paidAmount + repayment.totalPaid;
             return p.copyWith(
-              paidAmount:
-                  newPaid > p.allocatedAmount ? p.allocatedAmount : newPaid,
+              paidAmount: newPaid > p.allocatedAmount
+                  ? p.allocatedAmount
+                  : newPaid,
             );
           }
           return p;
         }).toList();
-        await _ref.read(splitsProvider.notifier).update(
+        await _ref
+            .read(splitsProvider.notifier)
+            .update(
               split.copyWith(participants: updatedParticipants),
             );
       }
@@ -292,8 +319,8 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
 
 final repaymentsProvider =
     StateNotifierProvider<RepaymentsNotifier, List<RepaymentRecord>>((ref) {
-  return RepaymentsNotifier(ref.watch(repaymentRepoProvider), ref);
-});
+      return RepaymentsNotifier(ref.watch(repaymentRepoProvider), ref);
+    });
 
 class SettingsNotifier extends StateNotifier<AppSettings> {
   SettingsNotifier(this._repo) : super(const AppSettings()) {
@@ -317,19 +344,22 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   }
 }
 
-final settingsProvider =
-    StateNotifierProvider<SettingsNotifier, AppSettings>((ref) {
+final settingsProvider = StateNotifierProvider<SettingsNotifier, AppSettings>((
+  ref,
+) {
   return SettingsNotifier(ref.watch(settingsRepoProvider));
 });
 
 class ProfileNotifier extends StateNotifier<UserProfile> {
   ProfileNotifier(this._repo)
-      : super(const UserProfile(
+    : super(
+        const UserProfile(
           id: 'user-demo-1',
           name: 'Alex Morgan',
           email: 'alex.morgan@lendledger.demo',
           phone: '+1 (555) 234-8910',
-        )) {
+        ),
+      ) {
     load();
   }
   final SettingsRepository _repo;
@@ -345,8 +375,9 @@ class ProfileNotifier extends StateNotifier<UserProfile> {
   Future<void> loginDemo({String? name, String? email}) async {
     final updated = state.copyWith(
       name: (name != null && name.trim().isNotEmpty) ? name.trim() : state.name,
-      email:
-          (email != null && email.trim().isNotEmpty) ? email.trim() : state.email,
+      email: (email != null && email.trim().isNotEmpty)
+          ? email.trim()
+          : state.email,
       isLoggedIn: true,
     );
     state = await _repo.updateProfile(updated);
@@ -357,8 +388,9 @@ class ProfileNotifier extends StateNotifier<UserProfile> {
   }
 }
 
-final profileProvider =
-    StateNotifierProvider<ProfileNotifier, UserProfile>((ref) {
+final profileProvider = StateNotifierProvider<ProfileNotifier, UserProfile>((
+  ref,
+) {
   return ProfileNotifier(ref.watch(settingsRepoProvider));
 });
 
@@ -377,8 +409,8 @@ class InitialLoadNotifier extends StateNotifier<bool> {
 
 final isInitialLoadingProvider =
     StateNotifierProvider<InitialLoadNotifier, bool>((ref) {
-  return InitialLoadNotifier();
-});
+      return InitialLoadNotifier();
+    });
 
 // ---------------------------------------------------------------------------
 // Derived Financial Summaries & Ledger
@@ -436,10 +468,14 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
     final loanRepayments = repayments.where(
       (r) => r.targetType == RepaymentTargetType.lending && r.targetId == l.id,
     );
-    final paidP =
-        loanRepayments.fold(Decimal.zero, (s, r) => s + r.principalPaid);
-    final paidI =
-        loanRepayments.fold(Decimal.zero, (s, r) => s + r.interestPaid);
+    final paidP = loanRepayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.principalPaid,
+    );
+    final paidI = loanRepayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.interestPaid,
+    );
 
     if (l.status != LoanStatus.settled) {
       final remP = l.principalAmount - paidP;
@@ -466,10 +502,14 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
       (r) =>
           r.targetType == RepaymentTargetType.borrowing && r.targetId == b.id,
     );
-    final paidP =
-        loanRepayments.fold(Decimal.zero, (s, r) => s + r.principalPaid);
-    final paidI =
-        loanRepayments.fold(Decimal.zero, (s, r) => s + r.interestPaid);
+    final paidP = loanRepayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.principalPaid,
+    );
+    final paidI = loanRepayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.interestPaid,
+    );
 
     if (b.status != LoanStatus.settled) {
       final remP = b.principalAmount - paidP;
@@ -500,9 +540,11 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
   }
 
   final totalRepaymentsReceived = repayments
-      .where((r) =>
-          r.targetType == RepaymentTargetType.lending ||
-          r.targetType == RepaymentTargetType.split)
+      .where(
+        (r) =>
+            r.targetType == RepaymentTargetType.lending ||
+            r.targetType == RepaymentTargetType.split,
+      )
       .fold(Decimal.zero, (s, r) => s + r.totalPaid);
 
   final totalRepaymentsPaid = repayments
@@ -542,94 +584,118 @@ final ledgerTransactionsProvider = Provider<List<LedgerTransaction>>((ref) {
   final list = <LedgerTransaction>[];
 
   for (final l in lendings) {
-    final isOverdue = l.status != LoanStatus.settled &&
-        DateTime(l.dueDate.year, l.dueDate.month, l.dueDate.day)
-            .isBefore(today);
-    list.add(LedgerTransaction(
-      id: 'tx-l-${l.id}',
-      kind: TransactionKind.lent,
-      referenceId: l.id,
-      personId: l.personId,
-      personName: personName(l.personId),
-      title: l.title,
-      principalAmount: l.principalAmount,
-      interestAmount: l.accruedInterest(),
-      totalAmount: l.principalAmount + l.accruedInterest(),
-      date: l.startDate,
-      dueDate: l.dueDate,
-      isOverdue: isOverdue,
-      statusLabel: isOverdue ? 'Overdue' : l.status.name.toUpperCase(),
-      notes: l.notes,
-    ));
+    final isOverdue =
+        l.status != LoanStatus.settled &&
+        DateTime(
+          l.dueDate.year,
+          l.dueDate.month,
+          l.dueDate.day,
+        ).isBefore(today);
+    list.add(
+      LedgerTransaction(
+        id: 'tx-l-${l.id}',
+        kind: TransactionKind.lent,
+        referenceId: l.id,
+        personId: l.personId,
+        personName: personName(l.personId),
+        title: l.title,
+        principalAmount: l.principalAmount,
+        interestAmount: l.accruedInterest(),
+        totalAmount: l.principalAmount + l.accruedInterest(),
+        date: l.startDate,
+        dueDate: l.dueDate,
+        isOverdue: isOverdue,
+        statusLabel: isOverdue ? 'Overdue' : l.status.name.toUpperCase(),
+        notes: l.notes,
+      ),
+    );
   }
 
   for (final b in borrowings) {
-    final isOverdue = b.status != LoanStatus.settled &&
-        DateTime(b.dueDate.year, b.dueDate.month, b.dueDate.day)
-            .isBefore(today);
-    list.add(LedgerTransaction(
-      id: 'tx-b-${b.id}',
-      kind: TransactionKind.borrowed,
-      referenceId: b.id,
-      personId: b.personId,
-      personName: personName(b.personId),
-      title: b.title,
-      principalAmount: b.principalAmount,
-      interestAmount: b.accruedInterest(),
-      totalAmount: b.principalAmount + b.accruedInterest(),
-      date: b.startDate,
-      dueDate: b.dueDate,
-      isOverdue: isOverdue,
-      statusLabel: isOverdue ? 'Overdue' : b.status.name.toUpperCase(),
-      notes: b.notes,
-    ));
+    final isOverdue =
+        b.status != LoanStatus.settled &&
+        DateTime(
+          b.dueDate.year,
+          b.dueDate.month,
+          b.dueDate.day,
+        ).isBefore(today);
+    list.add(
+      LedgerTransaction(
+        id: 'tx-b-${b.id}',
+        kind: TransactionKind.borrowed,
+        referenceId: b.id,
+        personId: b.personId,
+        personName: personName(b.personId),
+        title: b.title,
+        principalAmount: b.principalAmount,
+        interestAmount: b.accruedInterest(),
+        totalAmount: b.principalAmount + b.accruedInterest(),
+        date: b.startDate,
+        dueDate: b.dueDate,
+        isOverdue: isOverdue,
+        statusLabel: isOverdue ? 'Overdue' : b.status.name.toUpperCase(),
+        notes: b.notes,
+      ),
+    );
   }
 
   for (final s in splits) {
-    final isOverdue = !s.isFullySettled &&
-        DateTime(s.dueDate.year, s.dueDate.month, s.dueDate.day)
-            .isBefore(today);
-    list.add(LedgerTransaction(
-      id: 'tx-s-${s.id}',
-      kind: TransactionKind.splitCreated,
-      referenceId: s.id,
-      personId: s.participants.isNotEmpty ? s.participants.first.personId : '',
-      personName: '${s.participants.length} Participants',
-      title: s.title,
-      principalAmount: s.totalAllocated,
-      interestAmount: Decimal.zero,
-      totalAmount: s.totalAmount,
-      date: s.date,
-      dueDate: s.dueDate,
-      isOverdue: isOverdue,
-      statusLabel: s.isFullySettled ? 'SETTLED' : (isOverdue ? 'Overdue' : 'OPEN'),
-      notes: s.notes,
-    ));
+    final isOverdue =
+        !s.isFullySettled &&
+        DateTime(
+          s.dueDate.year,
+          s.dueDate.month,
+          s.dueDate.day,
+        ).isBefore(today);
+    list.add(
+      LedgerTransaction(
+        id: 'tx-s-${s.id}',
+        kind: TransactionKind.splitCreated,
+        referenceId: s.id,
+        personId: s.participants.isNotEmpty
+            ? s.participants.first.personId
+            : '',
+        personName: '${s.participants.length} Participants',
+        title: s.title,
+        principalAmount: s.totalAllocated,
+        interestAmount: Decimal.zero,
+        totalAmount: s.totalAmount,
+        date: s.date,
+        dueDate: s.dueDate,
+        isOverdue: isOverdue,
+        statusLabel: s.isFullySettled
+            ? 'SETTLED'
+            : (isOverdue ? 'Overdue' : 'OPEN'),
+        notes: s.notes,
+      ),
+    );
   }
 
   for (final r in repayments) {
     final kind = r.targetType == RepaymentTargetType.borrowing
         ? TransactionKind.repaymentPaid
         : (r.targetType == RepaymentTargetType.split
-            ? TransactionKind.splitPaymentReceived
-            : TransactionKind.repaymentReceived);
-    list.add(LedgerTransaction(
-      id: 'tx-r-${r.id}',
-      kind: kind,
-      referenceId: r.id,
-      personId: r.personId,
-      personName: personName(r.personId),
-      title: r.referenceNote.isNotEmpty
-          ? r.referenceNote
-          : 'Repayment (${r.targetType.name})',
-      principalAmount: r.principalPaid,
-      interestAmount: r.interestPaid,
-      totalAmount: r.totalPaid,
-      date: r.paymentDate,
-      isOverdue: false,
-      statusLabel: 'COMPLETED',
-      notes: '${r.paymentMethod.name} • ${r.allocationType.name}',
-    ));
+              ? TransactionKind.splitPaymentReceived
+              : TransactionKind.repaymentReceived);
+    list.add(
+      LedgerTransaction(
+        id: 'tx-r-${r.id}',
+        kind: kind,
+        referenceId: r.id,
+        personId: r.personId,
+        personName: personName(r.personId),
+        title: r.referenceNote.isNotEmpty
+            ? r.referenceNote
+            : 'Repayment (${r.targetType.name})',
+        principalAmount: r.principalPaid,
+        interestAmount: r.interestPaid,
+        totalAmount: r.totalPaid,
+        date: r.paymentDate,
+        isOverdue: false,
+        statusLabel: 'COMPLETED',
+        notes: '${r.paymentMethod.name} • ${r.allocationType.name}',
+      ),
+    );
   }
 
   list.sort((a, b) => b.date.compareTo(a.date));

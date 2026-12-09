@@ -48,9 +48,13 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
     final today = DateTime(now.year, now.month, now.day);
 
     final filtered = borrowings.where((b) {
-      final isOverdue = b.status != LoanStatus.settled &&
-          DateTime(b.dueDate.year, b.dueDate.month, b.dueDate.day)
-              .isBefore(today);
+      final isOverdue =
+          b.status != LoanStatus.settled &&
+          DateTime(
+            b.dueDate.year,
+            b.dueDate.month,
+            b.dueDate.day,
+          ).isBefore(today);
       final effectiveStatus = isOverdue ? LoanStatus.overdue : b.status;
       final matchesFilter = switch (_filter) {
         null => true,
@@ -61,7 +65,8 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
         _BorrowingFilter.udhar => b.interestType == InterestType.none,
       };
       final name = personName(b.personId).toLowerCase();
-      final matchesQuery = _query.isEmpty ||
+      final matchesQuery =
+          _query.isEmpty ||
           b.title.toLowerCase().contains(_query) ||
           name.contains(_query);
       return matchesFilter && matchesQuery;
@@ -118,108 +123,117 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
                     children: const [LedgerSkeletonList()],
                   )
                 : filtered.isEmpty
-                    ? EmptyStateWidget(
-                        icon: Icons.south_west_rounded,
-                        title: 'No borrowing records',
-                        subtitle:
-                            'Add a borrowing record to track amounts you owe.',
-                        actionLabel: 'Add Borrowing',
-                        onAction: () => context.push('/borrowing/create'),
-                      )
-                    : RefreshIndicator(
-                        onRefresh: _refresh,
-                        child: ListView(
-                    padding: const EdgeInsets.only(bottom: 84),
-                    children: [
-                      FlatSection(
-                        children: [
-                          for (final b in filtered)
-                            Builder(
-                              builder: (context) {
-                                final isOverdue = b.status != LoanStatus.settled &&
-                                    DateTime(b.dueDate.year, b.dueDate.month,
-                                            b.dueDate.day)
-                                        .isBefore(today);
-                                final paidP = repayments
-                                    .where((r) =>
-                                        r.targetType ==
-                                            RepaymentTargetType.borrowing &&
-                                        r.targetId == b.id)
-                                    .fold(Decimal.zero,
-                                        (s, r) => s + r.principalPaid);
-                                final remP =
-                                    (b.principalAmount - paidP) < Decimal.zero
-                                        ? Decimal.zero
-                                        : (b.principalAmount - paidP);
+                ? EmptyStateWidget(
+                    icon: Icons.south_west_rounded,
+                    title: 'No borrowing records',
+                    subtitle:
+                        'Add a borrowing record to track amounts you owe.',
+                    actionLabel: 'Add Borrowing',
+                    onAction: () => context.push('/borrowing/create'),
+                  )
+                : RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView(
+                      padding: const EdgeInsets.only(bottom: 84),
+                      children: [
+                        FlatSection(
+                          children: [
+                            for (final b in filtered)
+                              Builder(
+                                builder: (context) {
+                                  final isOverdue =
+                                      b.status != LoanStatus.settled &&
+                                      DateTime(
+                                        b.dueDate.year,
+                                        b.dueDate.month,
+                                        b.dueDate.day,
+                                      ).isBefore(today);
+                                  final paidP = repayments
+                                      .where(
+                                        (r) =>
+                                            r.targetType ==
+                                                RepaymentTargetType.borrowing &&
+                                            r.targetId == b.id,
+                                      )
+                                      .fold(
+                                        Decimal.zero,
+                                        (s, r) => s + r.principalPaid,
+                                      );
+                                  final remP =
+                                      (b.principalAmount - paidP) < Decimal.zero
+                                      ? Decimal.zero
+                                      : (b.principalAmount - paidP);
 
-                                return InkWell(
-                                  onTap: () =>
-                                      context.push('/borrowing/${b.id}'),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 14, vertical: 10),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: Column(
+                                  return InkWell(
+                                    onTap: () =>
+                                        context.push('/borrowing/${b.id}'),
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 10,
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  b.title,
+                                                  style: const TextStyle(
+                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                                const SizedBox(height: 2),
+                                                Text(
+                                                  'From ${personName(b.personId)} • ${AppFormatters.formatRelativeDue(b.dueDate)}',
+                                                  style: const TextStyle(
+                                                    fontSize: 12,
+                                                    color: Colors.grey,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Column(
                                             crossAxisAlignment:
-                                                CrossAxisAlignment.start,
+                                                CrossAxisAlignment.end,
                                             children: [
                                               Text(
-                                                b.title,
+                                                AppFormatters.formatCurrency(
+                                                  remP,
+                                                  currencyCode: currency,
+                                                ),
                                                 style: const TextStyle(
-                                                  fontWeight: FontWeight.w600,
+                                                  fontWeight: FontWeight.w700,
                                                   fontSize: 14,
+                                                  color: AppColors.borrowed,
+                                                  fontFeatures: [
+                                                    FontFeature.tabularFigures(),
+                                                  ],
                                                 ),
                                               ),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                'From ${personName(b.personId)} • ${AppFormatters.formatRelativeDue(b.dueDate)}',
-                                                style: const TextStyle(
-                                                  fontSize: 12,
-                                                  color: Colors.grey,
-                                                ),
+                                              const SizedBox(height: 4),
+                                              StatusBadge.fromLoanStatus(
+                                                b.status,
+                                                isOverdue: isOverdue,
                                               ),
                                             ],
                                           ),
-                                        ),
-                                        const SizedBox(width: 10),
-                                        Column(
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.end,
-                                          children: [
-                                            Text(
-                                              AppFormatters.formatCurrency(
-                                                remP,
-                                                currencyCode: currency,
-                                              ),
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                fontSize: 14,
-                                                color: AppColors.borrowed,
-                                                fontFeatures: [
-                                                  FontFeature.tabularFigures()
-                                                ],
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            StatusBadge.fromLoanStatus(
-                                              b.status,
-                                              isOverdue: isOverdue,
-                                            ),
-                                          ],
-                                        ),
-                                      ],
+                                        ],
+                                      ),
                                     ),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
-                      ),
-                    ],
+                                  );
+                                },
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
           ),
         ],
       ),

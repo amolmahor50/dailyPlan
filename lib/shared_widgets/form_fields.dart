@@ -14,8 +14,9 @@ class _FieldLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final trimmed = label.trimRight();
     final hasStar = trimmed.endsWith('*');
-    final baseText =
-        hasStar ? trimmed.substring(0, trimmed.length - 1).trimRight() : label;
+    final baseText = hasStar
+        ? trimmed.substring(0, trimmed.length - 1).trimRight()
+        : label;
 
     return Text.rich(
       TextSpan(
@@ -84,8 +85,9 @@ class LedgerTextField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final labelColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final labelColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,14 +102,14 @@ class LedgerTextField extends StatelessWidget {
           textCapitalization: textCapitalization,
           validator: validator,
           onChanged: onChanged,
-          inputFormatters: inputFormatters ??
-              (isCurrency
-                  ? const [IndianCurrencyInputFormatter()]
-                  : null),
+          inputFormatters:
+              inputFormatters ??
+              (isCurrency ? const [IndianCurrencyInputFormatter()] : null),
           style: TextStyle(
             fontSize: 13,
-            fontWeight:
-                (isNumeric || isCurrency) ? FontWeight.w600 : FontWeight.w500,
+            fontWeight: (isNumeric || isCurrency)
+                ? FontWeight.w600
+                : FontWeight.w500,
             fontFeatures: (isNumeric || isCurrency)
                 ? const [FontFeature.tabularFigures()]
                 : null,
@@ -131,7 +133,11 @@ class LedgerTextField extends StatelessWidget {
                   )
                 : null,
             prefixIconConstraints: prefixIcon != null
-                ? const BoxConstraints(minWidth: 32, maxWidth: 32, minHeight: 32)
+                ? const BoxConstraints(
+                    minWidth: 32,
+                    maxWidth: 32,
+                    minHeight: 32,
+                  )
                 : null,
             prefixText: prefixText,
             suffixText: suffixText,
@@ -230,17 +236,20 @@ class _LedgerDropdownState<T> extends State<LedgerDropdown<T>> {
         final topSafe = media.padding.top + 8;
         final bottomSafe =
             (media.viewInsets.bottom > media.viewPadding.bottom
-                    ? media.viewInsets.bottom
-                    : media.viewPadding.bottom) +
-                8;
+                ? media.viewInsets.bottom
+                : media.viewPadding.bottom) +
+            8;
 
-        final availableBelow = (media.size.height -
-                bottomSafe -
-                (fieldOffset.dy + fieldSize.height) -
-                4)
-            .clamp(0.0, double.infinity);
-        final availableAbove =
-            (fieldOffset.dy - topSafe - 4).clamp(0.0, double.infinity);
+        final availableBelow =
+            (media.size.height -
+                    bottomSafe -
+                    (fieldOffset.dy + fieldSize.height) -
+                    4)
+                .clamp(0.0, double.infinity);
+        final availableAbove = (fieldOffset.dy - topSafe - 4).clamp(
+          0.0,
+          double.infinity,
+        );
 
         final openUpwards =
             availableBelow < 180 && availableAbove > availableBelow;
@@ -258,10 +267,12 @@ class _LedgerDropdownState<T> extends State<LedgerDropdown<T>> {
             CompositedTransformFollower(
               link: _layerLink,
               showWhenUnlinked: false,
-              targetAnchor:
-                  openUpwards ? Alignment.topLeft : Alignment.bottomLeft,
-              followerAnchor:
-                  openUpwards ? Alignment.bottomLeft : Alignment.topLeft,
+              targetAnchor: openUpwards
+                  ? Alignment.topLeft
+                  : Alignment.bottomLeft,
+              followerAnchor: openUpwards
+                  ? Alignment.bottomLeft
+                  : Alignment.topLeft,
               offset: Offset(0, openUpwards ? -4 : 4),
               child: Material(
                 elevation: 0,
@@ -324,13 +335,16 @@ class _LedgerDropdownState<T> extends State<LedgerDropdown<T>> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final labelColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final labelColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final fillColor = isDark ? AppColors.darkSurface : Colors.white;
-    final defaultBorder =
-        isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1);
-    final activeColor =
-        isDark ? AppColors.primaryDarkAccent : AppColors.primary;
+    final defaultBorder = isDark
+        ? AppColors.darkBorder
+        : const Color(0xFFCBD5E1);
+    final activeColor = isDark
+        ? AppColors.primaryDarkAccent
+        : AppColors.primary;
 
     return FormField<T>(
       initialValue: widget.value,
@@ -385,10 +399,12 @@ class _LedgerDropdownState<T> extends State<LedgerDropdown<T>> {
                             color: current != null
                                 ? null
                                 : (isDark
-                                    ? AppColors.darkTextSecondary
-                                        .withValues(alpha: 0.72)
-                                    : AppColors.lightTextSecondary
-                                        .withValues(alpha: 0.72)),
+                                      ? AppColors.darkTextSecondary.withValues(
+                                          alpha: 0.72,
+                                        )
+                                      : AppColors.lightTextSecondary.withValues(
+                                          alpha: 0.72,
+                                        )),
                           ),
                         ),
                       ),
@@ -467,11 +483,16 @@ class _SearchableOverlayMenuState<T> extends State<_SearchableOverlayMenu<T>> {
     final filtered = normalized.isEmpty
         ? widget.items
         : widget.items
-            .where((e) =>
-                widget.itemLabel(e).toLowerCase().contains(normalized) ||
-                (widget.itemSubtitle?.call(e).toLowerCase().contains(normalized) ??
-                    false))
-            .toList(growable: false);
+              .where(
+                (e) =>
+                    widget.itemLabel(e).toLowerCase().contains(normalized) ||
+                    (widget.itemSubtitle
+                            ?.call(e)
+                            .toLowerCase()
+                            .contains(normalized) ??
+                        false),
+              )
+              .toList(growable: false);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -493,8 +514,9 @@ class _SearchableOverlayMenuState<T> extends State<_SearchableOverlayMenu<T>> {
                       fontSize: 13.5,
                       color: isDark
                           ? AppColors.darkTextSecondary.withValues(alpha: 0.72)
-                          : AppColors.lightTextSecondary
-                              .withValues(alpha: 0.72),
+                          : AppColors.lightTextSecondary.withValues(
+                              alpha: 0.72,
+                            ),
                     ),
                     prefixIcon: const Icon(Icons.search, size: 15),
                     prefixIconConstraints: const BoxConstraints(
@@ -571,8 +593,9 @@ class _OverlayOptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final activeColor =
-        isDark ? AppColors.primaryDarkAccent : AppColors.primary;
+    final activeColor = isDark
+        ? AppColors.primaryDarkAccent
+        : AppColors.primary;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
@@ -603,8 +626,9 @@ class _OverlayOptionRow extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 13,
-                        fontWeight:
-                            selected ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                         color: selected ? activeColor : null,
                       ),
                     ),
@@ -647,11 +671,11 @@ class LedgerDateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final labelColor =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final labelColor = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
     final fillColor = isDark ? AppColors.darkSurface : Colors.white;
-    final borderColor =
-        isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1);
+    final borderColor = isDark ? AppColors.darkBorder : const Color(0xFFCBD5E1);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

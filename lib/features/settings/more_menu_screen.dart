@@ -12,7 +12,8 @@ class MoreMenuScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
     final settings = ref.watch(settingsProvider);
-    final isDark = settings.themeMode == ThemeMode.dark ||
+    final isDark =
+        settings.themeMode == ThemeMode.dark ||
         (settings.themeMode == ThemeMode.system &&
             Theme.of(context).brightness == Brightness.dark);
 
@@ -69,8 +70,10 @@ class MoreMenuScreen extends ConsumerWidget {
             dividerIndent: 58,
             children: [
               ListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 2,
+                ),
                 leading: Container(
                   width: 36,
                   height: 36,
@@ -78,18 +81,29 @@ class MoreMenuScreen extends ConsumerWidget {
                     color: AppColors.primary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.person_outline_rounded,
-                      color: AppColors.primary, size: 19),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppColors.primary,
+                    size: 19,
+                  ),
                 ),
-                title: Text(profile.name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w600, fontSize: 14)),
-                subtitle: Text(profile.email,
-                    style: const TextStyle(fontSize: 12)),
+                title: Text(
+                  profile.name,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: Text(
+                  profile.email,
+                  style: const TextStyle(fontSize: 12),
+                ),
               ),
               ListTile(
-                contentPadding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 0,
+                ),
                 leading: Container(
                   width: 36,
                   height: 36,
@@ -97,16 +111,22 @@ class MoreMenuScreen extends ConsumerWidget {
                     color: Colors.blueGrey.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
                   ),
-                  child: const Icon(Icons.dark_mode_outlined,
-                      color: Colors.blueGrey, size: 19),
+                  child: const Icon(
+                    Icons.dark_mode_outlined,
+                    color: Colors.blueGrey,
+                    size: 19,
+                  ),
                 ),
-                title: const Text('Dark Mode',
-                    style:
-                        TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+                title: const Text(
+                  'Dark Mode',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                ),
                 trailing: CompactSwitch(
                   value: isDark,
                   onChanged: (v) {
-                    ref.read(settingsProvider.notifier).update(
+                    ref
+                        .read(settingsProvider.notifier)
+                        .update(
                           settings.copyWith(
                             themeMode: v ? ThemeMode.dark : ThemeMode.light,
                           ),
@@ -114,7 +134,9 @@ class MoreMenuScreen extends ConsumerWidget {
                   },
                 ),
                 onTap: () {
-                  ref.read(settingsProvider.notifier).update(
+                  ref
+                      .read(settingsProvider.notifier)
+                      .update(
                         settings.copyWith(
                           themeMode: isDark ? ThemeMode.light : ThemeMode.dark,
                         ),
@@ -176,8 +198,10 @@ class _MenuTile extends StatelessWidget {
         ),
         child: Icon(icon, color: color, size: 19),
       ),
-      title: Text(title,
-          style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
+      title: Text(
+        title,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+      ),
       subtitle: Text(subtitle, style: const TextStyle(fontSize: 12)),
       trailing: const Icon(Icons.chevron_right_rounded, size: 20),
     );

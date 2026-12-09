@@ -25,7 +25,8 @@ class AppShell extends StatelessWidget {
           color: navBg,
           border: Border(
             top: BorderSide(
-              color: Theme.of(context).dividerTheme.color ?? Colors.grey.shade200,
+              color:
+                  Theme.of(context).dividerTheme.color ?? Colors.grey.shade200,
               width: 0.8,
             ),
           ),

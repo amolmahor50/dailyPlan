@@ -160,82 +160,6 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
     );
   }
 
-  SplitExpense _rebuildSplitFromEntries({
-    required String splitId,
-    required String title,
-    required DateTime date,
-    required DateTime dueDate,
-    required String notes,
-    required DateTime createdAt,
-    required List<SplitEntry> entries,
-    List<SplitParticipant> existingParticipants = const [],
-  }) {
-    final existingByPerson = {
-      for (final p in existingParticipants) p.personId: p,
-    };
-
-    var totalAmount = Decimal.zero;
-    var retainedAmount = Decimal.zero;
-    final allocatedByPerson = <String, Decimal>{};
-
-    for (final entry in entries) {
-      totalAmount += entry.amount;
-      retainedAmount += entry.retainedAmount;
-      for (final item in entry.participantShares.entries) {
-        allocatedByPerson[item.key] =
-            (allocatedByPerson[item.key] ?? Decimal.zero) + item.value;
-      }
-    }
-
-    // Preserve any participant who already has payments recorded.
-    for (final p in existingParticipants) {
-      if (p.paidAmount > Decimal.zero &&
-          !allocatedByPerson.containsKey(p.personId)) {
-        allocatedByPerson[p.personId] = Decimal.zero;
-      }
-    }
-
-    final totalAllocated = allocatedByPerson.values.fold(
-      Decimal.zero,
-      (sum, v) => sum + v,
-    );
-
-    final participants = allocatedByPerson.entries.map((entry) {
-      final old = existingByPerson[entry.key];
-      final pct = totalAllocated > Decimal.zero
-          ? Decimal.parse(
-              ((entry.value.toDouble() / totalAllocated.toDouble()) * 100)
-                  .toStringAsFixed(2),
-            )
-          : Decimal.zero;
-      return SplitParticipant(
-        id: old?.id ?? const Uuid().v4(),
-        splitId: splitId,
-        personId: entry.key,
-        allocatedAmount: entry.value,
-        percentage: pct,
-        paidAmount: old?.paidAmount ?? Decimal.zero,
-        notes: old?.notes ?? '',
-      );
-    }).toList();
-
-    return SplitExpense(
-      id: splitId,
-      title: title,
-      totalAmount: totalAmount,
-      retainedAmount: retainedAmount,
-      splitMethod: entries.length == 1
-          ? entries.first.splitMethod
-          : SplitMethod.custom,
-      date: date,
-      dueDate: dueDate,
-      participants: participants,
-      entries: entries,
-      notes: notes,
-      createdAt: createdAt,
-    );
-  }
-
   void _queueCurrentEntry() {
     final err = _entryValidationError(allowEmptyIfHasEntries: false);
     if (err != null) {
@@ -320,7 +244,8 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
             (single?.amount ?? existing.totalAmount).toString(),
           );
           _includeMe =
-              (single?.retainedAmount ?? existing.retainedAmount) > Decimal.zero;
+              (single?.retainedAmount ?? existing.retainedAmount) >
+              Decimal.zero;
           final method = single?.splitMethod ?? existing.splitMethod;
           _method = method == SplitMethod.custom
               ? SplitMethod.custom
@@ -328,9 +253,11 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
           _date = single?.date ?? existing.date;
           for (final p in existing.participants) {
             _selectedPersonIds.add(p.personId);
-            final share = single?.participantShares[p.personId] ?? p.allocatedAmount;
-            _ctrlFor(p.personId).text =
-                AppFormatters.formatIndianNumberString(share.toString());
+            final share =
+                single?.participantShares[p.personId] ?? p.allocatedAmount;
+            _ctrlFor(p.personId).text = AppFormatters.formatIndianNumberString(
+              share.toString(),
+            );
           }
         }
       }
@@ -338,8 +265,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
     }
 
     final allowEmptyCurrent = !_isSingleEntryTargetMode && _entries.isNotEmpty;
-    final validationError =
-        _entryValidationError(allowEmptyIfHasEntries: allowEmptyCurrent);
+    final validationError = _entryValidationError(
+      allowEmptyIfHasEntries: allowEmptyCurrent,
+    );
 
     final equalShares = _selectedPersonIds.isNotEmpty
         ? DecimalUtils.splitEqually(
@@ -353,8 +281,8 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
     final appBarTitle = _isAddEntryMode
         ? 'Add Entry'
         : (_isEditEntryMode
-            ? 'Edit Entry'
-            : (_isEditMode ? 'Edit Shared Expense' : 'Add Shared Expense'));
+              ? 'Edit Entry'
+              : (_isEditMode ? 'Edit Shared Expense' : 'Add Shared Expense'));
 
     return Scaffold(
       appBar: AppBar(title: Text(appBarTitle)),
@@ -424,7 +352,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                     for (var i = 0; i < _entries.length; i++)
                       Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 14, vertical: 10),
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
                         child: Row(
                           children: [
                             Expanded(
@@ -450,8 +380,10 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                               ),
                             ),
                             Text(
-                              AppFormatters.formatCurrency(_entries[i].amount,
-                                  currencyCode: currency),
+                              AppFormatters.formatCurrency(
+                                _entries[i].amount,
+                                currencyCode: currency,
+                              ),
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -460,8 +392,11 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                             ),
                             if (_entries.length > 1 || !_isEditMode)
                               IconButton(
-                                icon: const Icon(Icons.close_rounded,
-                                    size: 18, color: AppColors.overdue),
+                                icon: const Icon(
+                                  Icons.close_rounded,
+                                  size: 18,
+                                  color: AppColors.overdue,
+                                ),
                                 tooltip: 'Remove entry',
                                 onPressed: () =>
                                     setState(() => _entries.removeAt(i)),
@@ -473,7 +408,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                 ),
                 const SizedBox(height: 16),
               ],
-              if (_isSingleEntryTargetMode || !_isEditMode || _entries.isEmpty) ...[
+              if (_isSingleEntryTargetMode ||
+                  !_isEditMode ||
+                  _entries.isEmpty) ...[
                 SectionHeader(
                   title: _entries.isEmpty && !_isSingleEntryTargetMode
                       ? 'Entry Details'
@@ -504,8 +441,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                   controller: _totalCtrl,
                   isNumeric: true,
                   isCurrency: true,
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   onChanged: (_) => setState(() {}),
                   validator: (v) {
                     if (allowEmptyCurrent && !_hasDraftEntryInput) {
@@ -526,7 +464,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                           const Text(
                             'Include me in this entry',
                             style: TextStyle(
-                                fontSize: 13.5, fontWeight: FontWeight.w600),
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -534,7 +474,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                                 ? 'Your share: ${AppFormatters.formatCurrency(_yourShare, currencyCode: currency)}'
                                 : 'Full amount split among selected people',
                             style: const TextStyle(
-                                fontSize: 12, color: Colors.grey),
+                              fontSize: 12,
+                              color: Colors.grey,
+                            ),
                           ),
                         ],
                       ),
@@ -566,8 +508,10 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                     Expanded(
                       child: LedgerDateField(
                         label: 'Entry Date',
-                        formattedDate: AppFormatters.formatDate(_date,
-                            pattern: settings.dateFormat),
+                        formattedDate: AppFormatters.formatDate(
+                          _date,
+                          pattern: settings.dateFormat,
+                        ),
                         onTap: () async {
                           final d = await showDatePicker(
                             context: context,
@@ -584,8 +528,10 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                       Expanded(
                         child: LedgerDateField(
                           label: 'Due Date',
-                          formattedDate: AppFormatters.formatDate(_dueDate,
-                              pattern: settings.dateFormat),
+                          formattedDate: AppFormatters.formatDate(
+                            _dueDate,
+                            pattern: settings.dateFormat,
+                          ),
                           onTap: () async {
                             final d = await showDatePicker(
                               context: context,
@@ -608,22 +554,27 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                       TextSpan(
                         text: 'Who is included? (${_selectedPersonIds.length})',
                         style: const TextStyle(
-                            fontWeight: FontWeight.w600, fontSize: 13),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 13,
+                        ),
                         children: const [
                           TextSpan(
                             text: ' *',
                             style: TextStyle(
-                                fontSize: 15,
-                                color: AppColors.overdue,
-                                fontWeight: FontWeight.w700),
+                              fontSize: 15,
+                              color: AppColors.overdue,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ],
                       ),
                     ),
                     GestureDetector(
                       onTap: () async {
-                        final imported =
-                            await importSystemContact(context, ref);
+                        final imported = await importSystemContact(
+                          context,
+                          ref,
+                        );
                         if (imported != null && mounted) {
                           setState(() => _selectedPersonIds.add(imported.id));
                         }
@@ -647,8 +598,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                     final selected = _selectedPersonIds.contains(p.id);
                     final isDark =
                         Theme.of(context).brightness == Brightness.dark;
-                    final activeBg =
-                        isDark ? AppColors.primaryDarkAccent : AppColors.primary;
+                    final activeBg = isDark
+                        ? AppColors.primaryDarkAccent
+                        : AppColors.primary;
                     final inactiveBg = isDark
                         ? AppColors.darkSurfaceSubtle
                         : AppColors.lightSurfaceSubtle;
@@ -692,8 +644,8 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                                     : FontWeight.w500,
                                 color: selected
                                     ? (isDark
-                                        ? AppColors.darkBackground
-                                        : Colors.white)
+                                          ? AppColors.darkBackground
+                                          : Colors.white)
                                     : null,
                               ),
                             ),
@@ -712,7 +664,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                           in _selectedPersonIds.toList().asMap().entries)
                         Padding(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 14, vertical: 10),
+                            horizontal: 14,
+                            vertical: 10,
+                          ),
                           child: Row(
                             children: [
                               Expanded(
@@ -723,8 +677,9 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                                           ?.name ??
                                       'Person',
                                   style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13.5),
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 13.5,
+                                  ),
                                 ),
                               ),
                               if (_method == SplitMethod.equal)
@@ -737,7 +692,7 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.primary,
                                     fontFeatures: [
-                                      FontFeature.tabularFigures()
+                                      FontFeature.tabularFigures(),
                                     ],
                                   ),
                                 )
@@ -749,22 +704,25 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                                     controller: _ctrlFor(entry.value),
                                     keyboardType:
                                         const TextInputType.numberWithOptions(
-                                            decimal: true),
+                                          decimal: true,
+                                        ),
                                     inputFormatters: const [
-                                      IndianCurrencyInputFormatter()
+                                      IndianCurrencyInputFormatter(),
                                     ],
                                     onChanged: (_) => setState(() {}),
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w600,
                                       fontFeatures: [
-                                        FontFeature.tabularFigures()
+                                        FontFeature.tabularFigures(),
                                       ],
                                     ),
                                     decoration: const InputDecoration(
                                       isDense: true,
                                       contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 8, vertical: 8),
+                                        horizontal: 8,
+                                        vertical: 8,
+                                      ),
                                       prefixText: '₹ ',
                                     ),
                                   ),
@@ -814,7 +772,8 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                         }
                         setState(() => _isSaving = true);
                         await Future<void>.delayed(
-                            const Duration(milliseconds: 220));
+                          const Duration(milliseconds: 220),
+                        );
 
                         if (_isAddEntryMode && existing != null) {
                           final existingEntries = existing.resolvedEntries;
@@ -826,7 +785,7 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                             ...existingEntries,
                             newEntry,
                           ];
-                          final updated = _rebuildSplitFromEntries(
+                          final updated = SplitExpense.rebuildFromEntries(
                             splitId: existing.id,
                             title: existing.title,
                             date: existing.date,
@@ -845,10 +804,13 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                             fallbackTitle: 'Entry',
                           );
                           final updatedEntries = existing.resolvedEntries
-                              .map((e) =>
-                                  e.id == widget.editEntryId ? editedEntry : e)
+                              .map(
+                                (e) => e.id == widget.editEntryId
+                                    ? editedEntry
+                                    : e,
+                              )
                               .toList();
-                          final updated = _rebuildSplitFromEntries(
+                          final updated = SplitExpense.rebuildFromEntries(
                             splitId: existing.id,
                             title: existing.title,
                             date: existing.date,
@@ -864,9 +826,12 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                         } else {
                           final splitId = existing?.id ?? const Uuid().v4();
                           final finalEntries = <SplitEntry>[..._entries];
-                          if (_isEditMode && existing != null && finalEntries.isNotEmpty) {
+                          if (_isEditMode &&
+                              existing != null &&
+                              finalEntries.isNotEmpty) {
                             // Multi-entry edit: keep _entries as edited
-                          } else if (finalEntries.isEmpty || _hasDraftEntryInput) {
+                          } else if (finalEntries.isEmpty ||
+                              _hasDraftEntryInput) {
                             finalEntries.add(
                               _buildCurrentEntry(
                                 fallbackTitle: _titleCtrl.text.trim(),
@@ -874,7 +839,7 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                             );
                           }
 
-                          final split = _rebuildSplitFromEntries(
+                          final split = SplitExpense.rebuildFromEntries(
                             splitId: splitId,
                             title: _titleCtrl.text.trim(),
                             date: finalEntries.first.date,
@@ -899,13 +864,15 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(_isAddEntryMode
-                                  ? 'Entry added to shared expense'
-                                  : (_isEditEntryMode
-                                      ? 'Entry updated'
-                                      : (_isEditMode
-                                          ? 'Shared expense updated'
-                                          : 'Shared expense saved'))),
+                              content: Text(
+                                _isAddEntryMode
+                                    ? 'Entry added to shared expense'
+                                    : (_isEditEntryMode
+                                          ? 'Entry updated'
+                                          : (_isEditMode
+                                                ? 'Shared expense updated'
+                                                : 'Shared expense saved')),
+                              ),
                             ),
                           );
                           context.pop();
@@ -913,13 +880,15 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                       },
                 child: _isSaving
                     ? const LoadingSpinner(size: 18, color: Colors.white)
-                    : Text(_isAddEntryMode
-                        ? 'Add Entry'
-                        : (_isEditEntryMode
-                            ? 'Save Entry'
-                            : (_isEditMode
-                                ? 'Save Changes'
-                                : 'Save Shared Expense'))),
+                    : Text(
+                        _isAddEntryMode
+                            ? 'Add Entry'
+                            : (_isEditEntryMode
+                                  ? 'Save Entry'
+                                  : (_isEditMode
+                                        ? 'Save Changes'
+                                        : 'Save Shared Expense')),
+                      ),
               ),
             ],
           ),

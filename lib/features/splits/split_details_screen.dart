@@ -1,8 +1,6 @@
-import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/utils/formatters.dart';
 import '../../models/split_expense.dart';
@@ -98,58 +96,15 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
         .toList();
     if (remaining.isEmpty) return;
 
-    final existingByPerson = {
-      for (final p in split.participants) p.personId: p,
-    };
-    var totalAmount = Decimal.zero;
-    var retainedAmount = Decimal.zero;
-    final allocatedByPerson = <String, Decimal>{};
-
-    for (final entry in remaining) {
-      totalAmount += entry.amount;
-      retainedAmount += entry.retainedAmount;
-      for (final item in entry.participantShares.entries) {
-        allocatedByPerson[item.key] =
-            (allocatedByPerson[item.key] ?? Decimal.zero) + item.value;
-      }
-    }
-
-    for (final p in split.participants) {
-      if (p.paidAmount > Decimal.zero &&
-          !allocatedByPerson.containsKey(p.personId)) {
-        allocatedByPerson[p.personId] = Decimal.zero;
-      }
-    }
-
-    final totalAllocated = allocatedByPerson.values.fold(
-      Decimal.zero,
-      (sum, v) => sum + v,
-    );
-
-    final participants = allocatedByPerson.entries.map((entry) {
-      final old = existingByPerson[entry.key];
-      final pct = totalAllocated > Decimal.zero
-          ? Decimal.parse(
-              ((entry.value.toDouble() / totalAllocated.toDouble()) * 100)
-                  .toStringAsFixed(2),
-            )
-          : Decimal.zero;
-      return SplitParticipant(
-        id: old?.id ?? const Uuid().v4(),
-        splitId: split.id,
-        personId: entry.key,
-        allocatedAmount: entry.value,
-        percentage: pct,
-        paidAmount: old?.paidAmount ?? Decimal.zero,
-        notes: old?.notes ?? '',
-      );
-    }).toList();
-
-    final updated = split.copyWith(
-      totalAmount: totalAmount,
-      retainedAmount: retainedAmount,
-      participants: participants,
+    final updated = SplitExpense.rebuildFromEntries(
+      splitId: split.id,
+      title: split.title,
+      date: split.date,
+      dueDate: split.dueDate,
+      notes: split.notes,
+      createdAt: split.createdAt,
       entries: remaining,
+      existingParticipants: split.participants,
     );
     await ref.read(splitsProvider.notifier).update(updated);
   }
@@ -188,8 +143,10 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
               ),
               const SizedBox(height: 12),
               ListTile(
-                leading: const Icon(Icons.picture_as_pdf_outlined,
-                    color: AppColors.borrowed),
+                leading: const Icon(
+                  Icons.picture_as_pdf_outlined,
+                  color: AppColors.borrowed,
+                ),
                 title: const Text('Share as PDF'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -198,8 +155,10 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.image_outlined,
-                    color: AppColors.primaryAccent),
+                leading: const Icon(
+                  Icons.image_outlined,
+                  color: AppColors.primaryAccent,
+                ),
                 title: const Text('Share as Image'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -208,8 +167,10 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
               ),
               const Divider(height: 1),
               ListTile(
-                leading: const Icon(Icons.text_snippet_outlined,
-                    color: AppColors.lent),
+                leading: const Icon(
+                  Icons.text_snippet_outlined,
+                  color: AppColors.lent,
+                ),
                 title: const Text('Share as Text'),
                 onTap: () {
                   Navigator.of(ctx).pop();
@@ -329,33 +290,40 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
                       ),
                       KeyValueRow(
                         label: 'Total Expense',
-                        value: AppFormatters.formatCurrency(split.totalAmount,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          split.totalAmount,
+                          currencyCode: currency,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Retained (Your Share)',
                         value: AppFormatters.formatCurrency(
-                            split.retainedAmount,
-                            currencyCode: currency),
+                          split.retainedAmount,
+                          currencyCode: currency,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Allocated to Others',
                         value: AppFormatters.formatCurrency(
-                            split.totalAllocated,
-                            currencyCode: currency),
+                          split.totalAllocated,
+                          currencyCode: currency,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Collected So Far',
-                        value: AppFormatters.formatCurrency(split.totalPaid,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          split.totalPaid,
+                          currencyCode: currency,
+                        ),
                         valueColor: AppColors.lent,
                       ),
                       const Divider(height: 16),
                       KeyValueRow(
                         label: 'Remaining Receivable',
                         value: AppFormatters.formatCurrency(
-                            split.totalReceivable,
-                            currencyCode: currency),
+                          split.totalReceivable,
+                          currencyCode: currency,
+                        ),
                         bold: true,
                         valueColor: split.isFullySettled
                             ? AppColors.settled
@@ -363,9 +331,13 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
                       ),
                       if (split.notes.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(split.notes,
-                            style: const TextStyle(
-                                fontSize: 12.5, color: Colors.grey)),
+                        Text(
+                          split.notes,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Colors.grey,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -396,7 +368,9 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
                   for (final e in split.resolvedEntries)
                     Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 12),
+                        horizontal: 14,
+                        vertical: 12,
+                      ),
                       child: Row(
                         children: [
                           Expanded(
@@ -422,8 +396,10 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
                             ),
                           ),
                           Text(
-                            AppFormatters.formatCurrency(e.amount,
-                                currencyCode: currency),
+                            AppFormatters.formatCurrency(
+                              e.amount,
+                              currencyCode: currency,
+                            ),
                             style: const TextStyle(
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5,
@@ -474,86 +450,92 @@ class _SplitDetailsScreenState extends ConsumerState<SplitDetailsScreen> {
               padding: EdgeInsets.symmetric(horizontal: 16),
             ),
             const SizedBox(height: 8),
-          GroupedCard(
-            children: [
-              for (final p in split.participants)
-                Builder(
-                  builder: (context) {
-                    final ratio = p.allocatedAmount.toDouble() > 0
-                        ? (p.paidAmount.toDouble() /
-                                p.allocatedAmount.toDouble())
-                            .clamp(0.0, 1.0)
-                        : 1.0;
-                    return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  personName(p.personId),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    fontSize: 15,
+            GroupedCard(
+              children: [
+                for (final p in split.participants)
+                  Builder(
+                    builder: (context) {
+                      final ratio = p.allocatedAmount.toDouble() > 0
+                          ? (p.paidAmount.toDouble() /
+                                    p.allocatedAmount.toDouble())
+                                .clamp(0.0, 1.0)
+                          : 1.0;
+                      return Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    personName(p.personId),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (p.isSettled)
-                                const StatusBadge(
-                                  label: 'Settled',
-                                  color: AppColors.settled,
-                                )
-                              else
-                                TextButton(
-                                  style: TextButton.styleFrom(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 2),
-                                    minimumSize: const Size(0, 28),
-                                    tapTargetSize:
-                                        MaterialTapTargetSize.shrinkWrap,
-                                  ),
-                                  onPressed: () => context.push(
-                                    '/repayments/add?targetType=split&targetId=${split.id}&participantId=${p.id}',
-                                  ),
-                                  child: const Text(
-                                    'Settle',
-                                    style: TextStyle(
+                                if (p.isSettled)
+                                  const StatusBadge(
+                                    label: 'Settled',
+                                    color: AppColors.settled,
+                                  )
+                                else
+                                  TextButton(
+                                    style: TextButton.styleFrom(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 2,
+                                      ),
+                                      minimumSize: const Size(0, 28),
+                                      tapTargetSize:
+                                          MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    onPressed: () => context.push(
+                                      '/repayments/add?targetType=split&targetId=${split.id}&participantId=${p.id}',
+                                    ),
+                                    child: const Text(
+                                      'Settle',
+                                      style: TextStyle(
                                         fontSize: 12.5,
-                                        fontWeight: FontWeight.w700),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            'Share ${AppFormatters.formatCurrency(p.allocatedAmount, currencyCode: currency)} (${p.percentage}%) • Paid ${AppFormatters.formatCurrency(p.paidAmount, currencyCode: currency)}',
-                            style: const TextStyle(
-                                fontSize: 12.5, color: Colors.grey),
-                          ),
-                          const SizedBox(height: 8),
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(4),
-                            child: LinearProgressIndicator(
-                              value: ratio,
-                              minHeight: 5,
-                              backgroundColor:
-                                  AppColors.accent.withValues(alpha: 0.12),
-                              color: p.isSettled
-                                  ? AppColors.settled
-                                  : AppColors.accent,
+                              ],
                             ),
-                          ),
-                        ],
-                      ),
-                    );
-                  },
-                ),
-            ],
-          ),
-        ],
-      ),
+                            const SizedBox(height: 4),
+                            Text(
+                              'Share ${AppFormatters.formatCurrency(p.allocatedAmount, currencyCode: currency)} (${p.percentage}%) • Paid ${AppFormatters.formatCurrency(p.paidAmount, currencyCode: currency)}',
+                              style: const TextStyle(
+                                fontSize: 12.5,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: ratio,
+                                minHeight: 5,
+                                backgroundColor: AppColors.accent.withValues(
+                                  alpha: 0.12,
+                                ),
+                                color: p.isSettled
+                                    ? AppColors.settled
+                                    : AppColors.accent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:uuid/uuid.dart';
 import 'decimal_converter.dart';
 
 part 'split_expense.freezed.dart';
@@ -79,14 +80,14 @@ class SplitExpense with _$SplitExpense {
       _$SplitExpenseFromJson(json);
 
   Decimal get totalAllocated => participants.fold(
-        Decimal.zero,
-        (sum, p) => sum + p.allocatedAmount,
-      );
+    Decimal.zero,
+    (sum, p) => sum + p.allocatedAmount,
+  );
 
   Decimal get totalPaid => participants.fold(
-        Decimal.zero,
-        (sum, p) => sum + p.paidAmount,
-      );
+    Decimal.zero,
+    (sum, p) => sum + p.paidAmount,
+  );
 
   Decimal get totalReceivable {
     final rem = totalAllocated - totalPaid;
@@ -102,5 +103,82 @@ class SplitExpense with _$SplitExpense {
     } catch (_) {
       return const <SplitEntry>[];
     }
+  }
+
+  /// Rebuilds totals and participant allocations from [entries] while
+  /// preserving each participant's existing [SplitParticipant.paidAmount].
+  static SplitExpense rebuildFromEntries({
+    required String splitId,
+    required String title,
+    required DateTime date,
+    required DateTime dueDate,
+    required String notes,
+    required DateTime createdAt,
+    required List<SplitEntry> entries,
+    List<SplitParticipant> existingParticipants = const [],
+  }) {
+    final existingByPerson = {
+      for (final p in existingParticipants) p.personId: p,
+    };
+
+    var totalAmount = Decimal.zero;
+    var retainedAmount = Decimal.zero;
+    final allocatedByPerson = <String, Decimal>{};
+
+    for (final entry in entries) {
+      totalAmount += entry.amount;
+      retainedAmount += entry.retainedAmount;
+      for (final item in entry.participantShares.entries) {
+        allocatedByPerson[item.key] =
+            (allocatedByPerson[item.key] ?? Decimal.zero) + item.value;
+      }
+    }
+
+    for (final p in existingParticipants) {
+      if (p.paidAmount > Decimal.zero &&
+          !allocatedByPerson.containsKey(p.personId)) {
+        allocatedByPerson[p.personId] = Decimal.zero;
+      }
+    }
+
+    final totalAllocated = allocatedByPerson.values.fold(
+      Decimal.zero,
+      (sum, v) => sum + v,
+    );
+
+    final participants = allocatedByPerson.entries.map((entry) {
+      final old = existingByPerson[entry.key];
+      final pct = totalAllocated > Decimal.zero
+          ? Decimal.parse(
+              ((entry.value.toDouble() / totalAllocated.toDouble()) * 100)
+                  .toStringAsFixed(2),
+            )
+          : Decimal.zero;
+      return SplitParticipant(
+        id: old?.id ?? const Uuid().v4(),
+        splitId: splitId,
+        personId: entry.key,
+        allocatedAmount: entry.value,
+        percentage: pct,
+        paidAmount: old?.paidAmount ?? Decimal.zero,
+        notes: old?.notes ?? '',
+      );
+    }).toList();
+
+    return SplitExpense(
+      id: splitId,
+      title: title,
+      totalAmount: totalAmount,
+      retainedAmount: retainedAmount,
+      splitMethod: entries.length == 1
+          ? entries.first.splitMethod
+          : SplitMethod.custom,
+      date: date,
+      dueDate: dueDate,
+      participants: participants,
+      entries: entries,
+      notes: notes,
+      createdAt: createdAt,
+    );
   }
 }

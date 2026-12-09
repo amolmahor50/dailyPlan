@@ -38,25 +38,32 @@ class LendingDetailsScreen extends ConsumerWidget {
         .firstOrNull;
     final repayments = ref
         .watch(repaymentsProvider)
-        .where((r) =>
-            r.targetType == RepaymentTargetType.lending &&
-            r.targetId == record.id)
+        .where(
+          (r) =>
+              r.targetType == RepaymentTargetType.lending &&
+              r.targetId == record.id,
+        )
         .toList();
     final settings = ref.watch(settingsProvider);
     final currency = settings.currencyCode;
 
     final accruedInterest = record.accruedInterest();
-    final paidPrincipal =
-        repayments.fold(Decimal.zero, (s, r) => s + r.principalPaid);
-    final paidInterest =
-        repayments.fold(Decimal.zero, (s, r) => s + r.interestPaid);
+    final paidPrincipal = repayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.principalPaid,
+    );
+    final paidInterest = repayments.fold(
+      Decimal.zero,
+      (s, r) => s + r.interestPaid,
+    );
     final remPrincipal = (record.principalAmount - paidPrincipal) < Decimal.zero
         ? Decimal.zero
         : (record.principalAmount - paidPrincipal);
     final remInterest = (accruedInterest - paidInterest) < Decimal.zero
         ? Decimal.zero
         : (accruedInterest - paidInterest);
-    final isOverdue = record.status != LoanStatus.settled &&
+    final isOverdue =
+        record.status != LoanStatus.settled &&
         record.dueDate.isBefore(DateTime.now());
 
     return Scaffold(
@@ -111,8 +118,10 @@ class LendingDetailsScreen extends ConsumerWidget {
                               ),
                             ),
                           ),
-                          StatusBadge.fromLoanStatus(record.status,
-                              isOverdue: isOverdue),
+                          StatusBadge.fromLoanStatus(
+                            record.status,
+                            isOverdue: isOverdue,
+                          ),
                         ],
                       ),
                       const SizedBox(height: 6),
@@ -135,37 +144,48 @@ class LendingDetailsScreen extends ConsumerWidget {
                       KeyValueRow(
                         label: 'Principal Amount',
                         value: AppFormatters.formatCurrency(
-                            record.principalAmount,
-                            currencyCode: currency),
+                          record.principalAmount,
+                          currencyCode: currency,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Accrued Interest',
-                        value: AppFormatters.formatCurrency(accruedInterest,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          accruedInterest,
+                          currencyCode: currency,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Principal Repaid',
-                        value: AppFormatters.formatCurrency(paidPrincipal,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          paidPrincipal,
+                          currencyCode: currency,
+                        ),
                         valueColor: AppColors.lent,
                       ),
                       KeyValueRow(
                         label: 'Interest Repaid',
-                        value: AppFormatters.formatCurrency(paidInterest,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          paidInterest,
+                          currencyCode: currency,
+                        ),
                         valueColor: AppColors.lent,
                       ),
                       const Divider(height: 16),
                       KeyValueRow(
                         label: 'Outstanding Principal',
-                        value: AppFormatters.formatCurrency(remPrincipal,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          remPrincipal,
+                          currencyCode: currency,
+                        ),
                         bold: true,
                       ),
                       KeyValueRow(
                         label: 'Outstanding Interest',
-                        value: AppFormatters.formatCurrency(remInterest,
-                            currencyCode: currency),
+                        value: AppFormatters.formatCurrency(
+                          remInterest,
+                          currencyCode: currency,
+                        ),
                         bold: true,
                       ),
                     ],
@@ -184,7 +204,9 @@ class LendingDetailsScreen extends ConsumerWidget {
                       const Text(
                         'Terms & Schedule',
                         style: TextStyle(
-                            fontWeight: FontWeight.w700, fontSize: 14.5),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14.5,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       KeyValueRow(
@@ -195,20 +217,28 @@ class LendingDetailsScreen extends ConsumerWidget {
                       ),
                       KeyValueRow(
                         label: 'Start Date',
-                        value: AppFormatters.formatDate(record.startDate,
-                            pattern: settings.dateFormat),
+                        value: AppFormatters.formatDate(
+                          record.startDate,
+                          pattern: settings.dateFormat,
+                        ),
                       ),
                       KeyValueRow(
                         label: 'Due Date',
-                        value: AppFormatters.formatDate(record.dueDate,
-                            pattern: settings.dateFormat),
+                        value: AppFormatters.formatDate(
+                          record.dueDate,
+                          pattern: settings.dateFormat,
+                        ),
                         valueColor: isOverdue ? AppColors.overdue : null,
                       ),
                       if (record.notes.isNotEmpty) ...[
                         const SizedBox(height: 8),
-                        Text(record.notes,
-                            style: const TextStyle(
-                                fontSize: 12.5, color: Colors.grey)),
+                        Text(
+                          record.notes,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            color: Colors.grey,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -242,7 +272,9 @@ class LendingDetailsScreen extends ConsumerWidget {
                             confirmLabel: 'Mark Settled',
                           );
                           if (ok) {
-                            await ref.read(lendingProvider.notifier).update(
+                            await ref
+                                .read(lendingProvider.notifier)
+                                .update(
                                   record.copyWith(status: LoanStatus.settled),
                                 );
                           }
@@ -273,35 +305,39 @@ class LendingDetailsScreen extends ConsumerWidget {
                 ],
               )
             else
-            GroupedCard(
-              children: [
-                for (final r in repayments)
-                  ListTile(
-                    contentPadding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    onTap: () => showRepaymentReceiptSheet(
-                      context,
-                      repayment: r,
-                      contactName: person?.name ?? 'Unknown',
-                      currencyCode: currency,
-                      dateFormat: settings.dateFormat,
+              GroupedCard(
+                children: [
+                  for (final r in repayments)
+                    ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      onTap: () => showRepaymentReceiptSheet(
+                        context,
+                        repayment: r,
+                        contactName: person?.name ?? 'Unknown',
+                        currencyCode: currency,
+                        dateFormat: settings.dateFormat,
+                      ),
+                      title: Text(
+                        AppFormatters.formatCurrency(
+                          r.totalPaid,
+                          currencyCode: currency,
+                        ),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      subtitle: Text(
+                        'Principal: ${AppFormatters.formatCurrency(r.principalPaid, currencyCode: currency)} • Interest: ${AppFormatters.formatCurrency(r.interestPaid, currencyCode: currency)}\n${AppFormatters.formatDate(r.paymentDate, pattern: settings.dateFormat)}',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      isThreeLine: true,
+                      trailing: const Icon(Icons.chevron_right_rounded),
                     ),
-                    title: Text(
-                      AppFormatters.formatCurrency(r.totalPaid,
-                          currencyCode: currency),
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                    subtitle: Text(
-                      'Principal: ${AppFormatters.formatCurrency(r.principalPaid, currencyCode: currency)} • Interest: ${AppFormatters.formatCurrency(r.interestPaid, currencyCode: currency)}\n${AppFormatters.formatDate(r.paymentDate, pattern: settings.dateFormat)}',
-                      style: const TextStyle(fontSize: 12),
-                    ),
-                    isThreeLine: true,
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                  ),
-              ],
-            ),
-        ],
-      ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }

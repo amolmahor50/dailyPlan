@@ -127,8 +127,9 @@ class _SplashScreenState extends State<SplashScreen>
                                 borderRadius: BorderRadius.circular(24),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: slide.colors.first
-                                        .withValues(alpha: 0.28),
+                                    color: slide.colors.first.withValues(
+                                      alpha: 0.28,
+                                    ),
                                     blurRadius: 18,
                                     offset: const Offset(0, 8),
                                   ),

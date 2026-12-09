@@ -8,7 +8,9 @@ class AppColors {
   static const Color primary = Color(0xFF0F766E); // Deep Teal
   static const Color primaryDark = Color(0xFF115E59); // Rich Pine Teal
   static const Color primaryAccent = Color(0xFF0F766E);
-  static const Color primaryDarkAccent = Color(0xFF2DD4BF); // Soft Teal (Dark mode)
+  static const Color primaryDarkAccent = Color(
+    0xFF2DD4BF,
+  ); // Soft Teal (Dark mode)
   static const Color accent = Color(0xFF0F766E);
 
   // Semantic Financial Colors

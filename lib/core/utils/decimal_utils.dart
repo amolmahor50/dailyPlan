@@ -21,11 +21,6 @@ class DecimalUtils {
     return Decimal.tryParse(cleaned) ?? Decimal.zero;
   }
 
-  /// Converts a [double] to [Decimal] rounded to 2 decimal places.
-  static Decimal fromDouble(double value) {
-    return Decimal.parse(value.toStringAsFixed(2));
-  }
-
   /// Rounds a [Decimal] to 2 decimal places (standard currency precision).
   static Decimal roundCurrency(Decimal value) {
     return value.round(scale: 2);
@@ -128,7 +123,8 @@ class DecimalUtils {
         final remaining = roundCurrency(distributable - allocated);
         results.add(remaining < Decimal.zero ? Decimal.zero : remaining);
       } else {
-        final raw = (distributable.toDouble() * percentages[i].toDouble()) / 100.0;
+        final raw =
+            (distributable.toDouble() * percentages[i].toDouble()) / 100.0;
         final share = Decimal.parse(raw.toStringAsFixed(2));
         results.add(share);
         allocated += share;

@@ -55,8 +55,7 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.lightSurface,
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: Color(0xFFD1D5DB)),
@@ -91,8 +90,7 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 13,
@@ -105,8 +103,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.primary),
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 13,
@@ -137,7 +134,9 @@ class AppTheme {
             return const IconThemeData(color: AppColors.primary, size: 22);
           }
           return const IconThemeData(
-              color: AppColors.lightTextSecondary, size: 21);
+            color: AppColors.lightTextSecondary,
+            size: 21,
+          );
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
@@ -206,8 +205,7 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.darkSurface,
         isDense: true,
-        contentPadding:
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.darkBorder),
@@ -219,7 +217,9 @@ class AppTheme {
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(
-              color: AppColors.primaryDarkAccent, width: 1.4),
+            color: AppColors.primaryDarkAccent,
+            width: 1.4,
+          ),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(8),
@@ -243,8 +243,7 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 13,
@@ -257,8 +256,7 @@ class AppTheme {
           side: const BorderSide(color: AppColors.primaryDarkAccent),
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
           textStyle: GoogleFonts.outfit(
             fontWeight: FontWeight.w600,
             fontSize: 13,

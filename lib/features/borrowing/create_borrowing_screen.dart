@@ -75,9 +75,9 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
     final isEdit = widget.editId != null;
     final existing = isEdit
         ? ref
-            .watch(borrowingProvider)
-            .where((b) => b.id == widget.editId)
-            .firstOrNull
+              .watch(borrowingProvider)
+              .where((b) => b.id == widget.editId)
+              .firstOrNull
         : null;
 
     if (!_initialized) {
@@ -97,7 +97,8 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
         _startDate = existing.startDate;
         _dueDate = existing.dueDate;
       } else {
-        _personId = widget.initialPersonId ??
+        _personId =
+            widget.initialPersonId ??
             (people.isNotEmpty ? people.first.id : null);
       }
       _initialized = true;
@@ -137,8 +138,10 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                     message: 'Import from Phone Contacts',
                     child: InkWell(
                       onTap: () async {
-                        final imported =
-                            await importSystemContact(context, ref);
+                        final imported = await importSystemContact(
+                          context,
+                          ref,
+                        );
                         if (imported != null && mounted) {
                           setState(() => _personId = imported.id);
                         }
@@ -151,10 +154,14 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                           color: AppColors.primary.withValues(alpha: 0.1),
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                              color: AppColors.primary.withValues(alpha: 0.3)),
+                            color: AppColors.primary.withValues(alpha: 0.3),
+                          ),
                         ),
-                        child: const Icon(Icons.contacts_outlined,
-                            size: 18, color: AppColors.primary),
+                        child: const Icon(
+                          Icons.contacts_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -176,8 +183,9 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                 controller: _principalCtrl,
                 isNumeric: true,
                 isCurrency: true,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 onChanged: (_) => setState(() {}),
                 validator: (v) {
                   final d = DecimalUtils.parse(v ?? '');
@@ -209,7 +217,7 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                         label: 'Interest Type *',
                         items: const [
                           InterestType.simple,
-                          InterestType.compound
+                          InterestType.compound,
                         ],
                         value: _interestType,
                         itemLabel: (t) =>
@@ -241,8 +249,9 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                   controller: _rateCtrl,
                   isNumeric: true,
                   suffixText: '%',
-                  keyboardType:
-                      const TextInputType.numberWithOptions(decimal: true),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
                   onChanged: (_) => setState(() {}),
                   validator: (v) {
                     final d = DecimalUtils.parse(v ?? '');
@@ -257,8 +266,10 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                   Expanded(
                     child: LedgerDateField(
                       label: 'Start Date *',
-                      formattedDate: AppFormatters.formatDate(_startDate,
-                          pattern: settings.dateFormat),
+                      formattedDate: AppFormatters.formatDate(
+                        _startDate,
+                        pattern: settings.dateFormat,
+                      ),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
@@ -274,8 +285,10 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                   Expanded(
                     child: LedgerDateField(
                       label: 'Due Date *',
-                      formattedDate: AppFormatters.formatDate(_dueDate,
-                          pattern: settings.dateFormat),
+                      formattedDate: AppFormatters.formatDate(
+                        _dueDate,
+                        pattern: settings.dateFormat,
+                      ),
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
@@ -292,8 +305,10 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
               if (_withInterest) ...[
                 const SizedBox(height: 14),
                 LedgerCard(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   color: AppColors.borrowed.withValues(alpha: 0.06),
                   child: KeyValueRow(
                     label: 'Estimated Interest Payable',
@@ -323,18 +338,21 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                         }
                         setState(() => _isSaving = true);
                         await Future<void>.delayed(
-                            const Duration(milliseconds: 220));
+                          const Duration(milliseconds: 220),
+                        );
                         final record = BorrowingRecord(
                           id: existing?.id ?? const Uuid().v4(),
                           personId: _personId!,
                           title: _titleCtrl.text.trim(),
-                          principalAmount:
-                              DecimalUtils.parse(_principalCtrl.text),
+                          principalAmount: DecimalUtils.parse(
+                            _principalCtrl.text,
+                          ),
                           interestRate: _withInterest
                               ? DecimalUtils.parse(_rateCtrl.text)
                               : Decimal.zero,
-                          interestType:
-                              _withInterest ? _interestType : InterestType.none,
+                          interestType: _withInterest
+                              ? _interestType
+                              : InterestType.none,
                           interestFrequency: _frequency,
                           startDate: _startDate,
                           dueDate: _dueDate,
@@ -355,9 +373,11 @@ class _CreateBorrowingScreenState extends ConsumerState<CreateBorrowingScreen> {
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
-                              content: Text(isEdit
-                                  ? 'Borrowing record updated'
-                                  : 'Borrowing record created'),
+                              content: Text(
+                                isEdit
+                                    ? 'Borrowing record updated'
+                                    : 'Borrowing record created',
+                              ),
                             ),
                           );
                           context.pop();

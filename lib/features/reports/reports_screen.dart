@@ -81,45 +81,57 @@ class ReportsScreen extends ConsumerWidget {
                 ],
               )
             : ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          SummaryHeaderStrip(
-            leftLabel: 'Net Position',
-            leftValue: AppFormatters.formatCurrency(summary.netPosition,
-                currencyCode: currency, showSign: true),
-            leftColor: AppColors.primaryAccent,
-            rightLabel: 'Direct Share',
-            rightValue: 'PDF, Image & Text',
-            rightColor: AppColors.lent,
-          ),
-          const SizedBox(height: 14),
-          FlatSection(
-            dividerIndent: 60,
-            children: [
-              for (final item in items)
-                ListTile(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  onTap: () => context.push('/reports/${item.$1}'),
-                  leading: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: item.$5.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(10),
+                padding: const EdgeInsets.only(bottom: 24),
+                children: [
+                  SummaryHeaderStrip(
+                    leftLabel: 'Net Position',
+                    leftValue: AppFormatters.formatCurrency(
+                      summary.netPosition,
+                      currencyCode: currency,
+                      showSign: true,
                     ),
-                    child: Icon(item.$4, color: item.$5, size: 19),
+                    leftColor: AppColors.primaryAccent,
+                    rightLabel: 'Direct Share',
+                    rightValue: 'PDF, Image & Text',
+                    rightColor: AppColors.lent,
                   ),
-                  title: Text(item.$2,
-                      style: const TextStyle(
-                          fontWeight: FontWeight.w600, fontSize: 14.5)),
-                  subtitle: Text(item.$3, style: const TextStyle(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right_rounded),
-                ),
-            ],
-          ),
-        ],
-      ),
+                  const SizedBox(height: 14),
+                  FlatSection(
+                    dividerIndent: 60,
+                    children: [
+                      for (final item in items)
+                        ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 6,
+                          ),
+                          onTap: () => context.push('/reports/${item.$1}'),
+                          leading: Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: item.$5.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Icon(item.$4, color: item.$5, size: 19),
+                          ),
+                          title: Text(
+                            item.$2,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                          subtitle: Text(
+                            item.$3,
+                            style: const TextStyle(fontSize: 12),
+                          ),
+                          trailing: const Icon(Icons.chevron_right_rounded),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
       ),
     );
   }

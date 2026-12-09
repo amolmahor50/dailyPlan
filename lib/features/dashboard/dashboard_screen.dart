@@ -80,298 +80,314 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       body: isLoading
           ? const DashboardSkeleton()
           : ListView(
-        padding: const EdgeInsets.only(bottom: 24),
-        children: [
-          // Gradient Net Position Hero
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-            child: Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: isDark
-                      ? const [Color(0xFF134E4A), Color(0xFF0F172A)]
-                      : const [Color(0xFF0F766E), Color(0xFF064E3B)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(14),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.22),
-                    blurRadius: 14,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Net Position',
-                        style: TextStyle(
-                          color: Colors.white70,
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w500,
-                        ),
+              padding: const EdgeInsets.only(bottom: 24),
+              children: [
+                // Gradient Net Position Hero
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+                  child: Container(
+                    padding: const EdgeInsets.all(18),
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: isDark
+                            ? const [Color(0xFF134E4A), Color(0xFF0F172A)]
+                            : const [Color(0xFF0F766E), Color(0xFF064E3B)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.primary.withValues(alpha: 0.22),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
                         ),
-                        child: Text(
-                          summary.netPosition >= Decimal.zero
-                              ? 'Net Receivable'
-                              : 'Net Payable',
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            const Text(
+                              'Net Position',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Text(
+                                summary.netPosition >= Decimal.zero
+                                    ? 'Net Receivable'
+                                    : 'Net Payable',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 10.5,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          AppFormatters.formatCurrency(
+                            summary.netPosition,
+                            currencyCode: currency,
+                            showSign: true,
+                          ),
                           style: const TextStyle(
                             color: Colors.white,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 28,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.8,
+                            fontFeatures: [FontFeature.tabularFigures()],
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    AppFormatters.formatCurrency(
-                      summary.netPosition,
-                      currencyCode: currency,
-                      showSign: true,
+                        const SizedBox(height: 16),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _HeroColumn(
+                                label: 'To Receive',
+                                value: AppFormatters.formatCurrency(
+                                  summary.totalReceivable,
+                                  currencyCode: currency,
+                                ),
+                                color: const Color(0xFF6EE7B7),
+                              ),
+                            ),
+                            Container(
+                              width: 1,
+                              height: 28,
+                              color: Colors.white12,
+                            ),
+                            const SizedBox(width: 16),
+                            Expanded(
+                              child: _HeroColumn(
+                                label: 'To Pay',
+                                value: AppFormatters.formatCurrency(
+                                  summary.totalPayable,
+                                  currencyCode: currency,
+                                ),
+                                color: const Color(0xFFFDA4AF),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -0.8,
-                      fontFeatures: [FontFeature.tabularFigures()],
-                    ),
                   ),
-                  const SizedBox(height: 16),
-                  Row(
+                ),
+
+                // Quick Actions with subtle gradient icons
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: _HeroColumn(
-                          label: 'To Receive',
-                          value: AppFormatters.formatCurrency(
-                            summary.totalReceivable,
-                            currencyCode: currency,
-                          ),
-                          color: const Color(0xFF6EE7B7),
-                        ),
+                      _QuickActionTile(
+                        icon: Icons.north_east_rounded,
+                        label: 'Lend',
+                        colors: const [Color(0xFF059669), Color(0xFF047857)],
+                        onTap: () => context.push('/lending/create'),
                       ),
-                      Container(width: 1, height: 28, color: Colors.white12),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _HeroColumn(
-                          label: 'To Pay',
-                          value: AppFormatters.formatCurrency(
-                            summary.totalPayable,
-                            currencyCode: currency,
-                          ),
-                          color: const Color(0xFFFDA4AF),
-                        ),
+                      _QuickActionTile(
+                        icon: Icons.south_west_rounded,
+                        label: 'Borrow',
+                        colors: const [Color(0xFFE11D48), Color(0xFFBE123C)],
+                        onTap: () => context.push('/borrowing/create'),
+                      ),
+                      _QuickActionTile(
+                        icon: Icons.group_outlined,
+                        label: 'Shared',
+                        colors: const [Color(0xFF0D9488), Color(0xFF0F766E)],
+                        onTap: () => context.push('/splits/create'),
+                      ),
+                      _QuickActionTile(
+                        icon: Icons.payments_outlined,
+                        label: 'Settle',
+                        colors: const [Color(0xFF0284C7), Color(0xFF0369A1)],
+                        onTap: () => context.push('/repayments/add'),
                       ),
                     ],
+                  ),
+                ),
+
+                if (summary.overdueCount > 0 ||
+                    summary.upcomingDueCount > 0) ...[
+                  const SizedBox(height: 14),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: InkWell(
+                      onTap: () => context.push('/transactions'),
+                      borderRadius: BorderRadius.circular(10),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          color:
+                              (summary.overdueCount > 0
+                                      ? AppColors.overdue
+                                      : AppColors.warning)
+                                  .withValues(alpha: 0.08),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              summary.overdueCount > 0
+                                  ? Icons.error_outline_rounded
+                                  : Icons.schedule_rounded,
+                              size: 18,
+                              color: summary.overdueCount > 0
+                                  ? AppColors.overdue
+                                  : AppColors.warning,
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${summary.overdueCount} overdue • ${summary.upcomingDueCount} due within 14 days',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 12.5,
+                                ),
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded, size: 18),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
                 ],
-              ),
-            ),
-          ),
 
-          // Quick Actions with subtle gradient icons
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _QuickActionTile(
-                  icon: Icons.north_east_rounded,
-                  label: 'Lend',
-                  colors: const [Color(0xFF059669), Color(0xFF047857)],
-                  onTap: () => context.push('/lending/create'),
+                const SizedBox(height: 18),
+                const SectionHeader(
+                  title: 'Balances Breakdown',
+                  padding: EdgeInsets.symmetric(horizontal: 16),
                 ),
-                _QuickActionTile(
-                  icon: Icons.south_west_rounded,
-                  label: 'Borrow',
-                  colors: const [Color(0xFFE11D48), Color(0xFFBE123C)],
-                  onTap: () => context.push('/borrowing/create'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.group_outlined,
-                  label: 'Shared',
-                  colors: const [Color(0xFF0D9488), Color(0xFF0F766E)],
-                  onTap: () => context.push('/splits/create'),
-                ),
-                _QuickActionTile(
-                  icon: Icons.payments_outlined,
-                  label: 'Settle',
-                  colors: const [Color(0xFF0284C7), Color(0xFF0369A1)],
-                  onTap: () => context.push('/repayments/add'),
+                const SizedBox(height: 8),
+
+                FlatSection(
+                  dividerIndent: 16,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Total Lent',
+                              value: AppFormatters.formatCurrency(
+                                summary.totalLentPrincipal,
+                                currencyCode: currency,
+                              ),
+                              sub:
+                                  'Rec: ${AppFormatters.formatCompactCurrency(summary.principalReceivable, currencyCode: currency)}',
+                              onTap: () => context.go('/lending'),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Total Borrowed',
+                              value: AppFormatters.formatCurrency(
+                                summary.totalBorrowedPrincipal,
+                                currencyCode: currency,
+                              ),
+                              sub:
+                                  'Pay: ${AppFormatters.formatCompactCurrency(summary.principalPayable, currencyCode: currency)}',
+                              onTap: () => context.go('/borrowing'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Interest Receivable',
+                              value: AppFormatters.formatCurrency(
+                                summary.interestReceivable,
+                                currencyCode: currency,
+                              ),
+                              valueColor: AppColors.lent,
+                              onTap: () => context.push('/reports/interest'),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Interest Payable',
+                              value: AppFormatters.formatCurrency(
+                                summary.interestPayable,
+                                currencyCode: currency,
+                              ),
+                              valueColor: AppColors.borrowed,
+                              onTap: () => context.push('/reports/interest'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 12,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Repayments In',
+                              value: AppFormatters.formatCurrency(
+                                summary.totalRepaymentsReceived,
+                                currencyCode: currency,
+                              ),
+                              onTap: () => context.push('/repayments'),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _BalanceCell(
+                              label: 'Shared Receivable',
+                              value: AppFormatters.formatCurrency(
+                                summary.splitReceivable,
+                                currencyCode: currency,
+                              ),
+                              onTap: () => context.go('/splits'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
-          ),
-
-          if (summary.overdueCount > 0 || summary.upcomingDueCount > 0) ...[
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: InkWell(
-                onTap: () => context.push('/transactions'),
-                borderRadius: BorderRadius.circular(10),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: (summary.overdueCount > 0
-                            ? AppColors.overdue
-                            : AppColors.warning)
-                        .withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        summary.overdueCount > 0
-                            ? Icons.error_outline_rounded
-                            : Icons.schedule_rounded,
-                        size: 18,
-                        color: summary.overdueCount > 0
-                            ? AppColors.overdue
-                            : AppColors.warning,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          '${summary.overdueCount} overdue • ${summary.upcomingDueCount} due within 14 days',
-                          style: const TextStyle(
-                            fontWeight: FontWeight.w600,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ),
-                      const Icon(Icons.chevron_right_rounded, size: 18),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 18),
-          const SectionHeader(
-            title: 'Balances Breakdown',
-            padding: EdgeInsets.symmetric(horizontal: 16),
-          ),
-          const SizedBox(height: 8),
-
-          FlatSection(
-            dividerIndent: 16,
-            children: [
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Total Lent',
-                        value: AppFormatters.formatCurrency(
-                          summary.totalLentPrincipal,
-                          currencyCode: currency,
-                        ),
-                        sub:
-                            'Rec: ${AppFormatters.formatCompactCurrency(summary.principalReceivable, currencyCode: currency)}',
-                        onTap: () => context.go('/lending'),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Total Borrowed',
-                        value: AppFormatters.formatCurrency(
-                          summary.totalBorrowedPrincipal,
-                          currencyCode: currency,
-                        ),
-                        sub:
-                            'Pay: ${AppFormatters.formatCompactCurrency(summary.principalPayable, currencyCode: currency)}',
-                        onTap: () => context.go('/borrowing'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Interest Receivable',
-                        value: AppFormatters.formatCurrency(
-                          summary.interestReceivable,
-                          currencyCode: currency,
-                        ),
-                        valueColor: AppColors.lent,
-                        onTap: () => context.push('/reports/interest'),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Interest Payable',
-                        value: AppFormatters.formatCurrency(
-                          summary.interestPayable,
-                          currencyCode: currency,
-                        ),
-                        valueColor: AppColors.borrowed,
-                        onTap: () => context.push('/reports/interest'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Repayments In',
-                        value: AppFormatters.formatCurrency(
-                          summary.totalRepaymentsReceived,
-                          currencyCode: currency,
-                        ),
-                        onTap: () => context.push('/repayments'),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: _BalanceCell(
-                        label: 'Shared Receivable',
-                        value: AppFormatters.formatCurrency(
-                          summary.splitReceivable,
-                          currencyCode: currency,
-                        ),
-                        onTap: () => context.go('/splits'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

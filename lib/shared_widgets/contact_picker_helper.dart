@@ -77,117 +77,134 @@ Future<Person?> importSystemContact(
           top: false,
           maintainBottomViewPadding: true,
           child: Padding(
-            padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
-            child: DraggableScrollableSheet(
-            expand: false,
-            initialChildSize: 0.65,
-            minChildSize: 0.4,
-            maxChildSize: 0.9,
-            builder: (ctx, scrollCtrl) => Column(
-              children: [
-                const SizedBox(height: 10),
-                Container(
-                  width: 36,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.grey.withValues(alpha: 0.35),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
-                  child: Row(
-                    children: [
-                      Icon(Icons.contacts_outlined,
-                          size: 19, color: AppColors.primary),
-                      SizedBox(width: 8),
-                      Text(
-                        'Import from System Contacts',
-                        style: TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w700),
-                      ),
-                    ],
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                  child: SearchField(
-                    hint: 'Search system contacts',
-                    onChanged: (v) =>
-                        setModalState(() => query = v.trim().toLowerCase()),
-                  ),
-                ),
-                const Divider(height: 1),
-                Expanded(
-                  child: filtered.isEmpty
-                      ? const Center(
-                          child: Text(
-                            'No new contacts available to import.',
-                            style: TextStyle(color: Colors.grey, fontSize: 13),
-                          ),
-                        )
-                      : ListView.separated(
-                          controller: scrollCtrl,
-                          itemCount: filtered.length,
-                          separatorBuilder: (_, _) =>
-                              const Divider(height: 1, indent: 64),
-                          itemBuilder: (ctx, i) {
-                            final c = filtered[i];
-                            final phone = c.phones.first.number;
-                            final email = c.emails.isNotEmpty
-                                ? c.emails.first.address
-                                : '';
-                            final color = _contactAvatarPalette[
-                                i % _contactAvatarPalette.length];
-                            final preview = Person(
-                              id: 'preview-$i',
-                              name: c.displayName,
-                              phone: phone,
-                              email: email,
-                              relation: PersonRelation.friend,
-                              avatarColorValue: color,
-                              createdAt: DateTime.now(),
-                            );
-                            return ListTile(
-                              leading: PersonAvatar(person: preview),
-                              title: Text(c.displayName,
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 14)),
-                              subtitle: Text(phone,
-                                  style: const TextStyle(fontSize: 12)),
-                              trailing: TextButton(
-                                onPressed: () async {
-                                  final person = Person(
-                                    id: const Uuid().v4(),
-                                    name: c.displayName,
-                                    phone: phone,
-                                    email: email,
-                                    relation: PersonRelation.friend,
-                                    avatarColorValue: color,
-                                    createdAt: DateTime.now(),
-                                  );
-                                  await ref
-                                      .read(peopleProvider.notifier)
-                                      .add(person);
-                                  imported = person;
-                                  if (ctx.mounted) Navigator.of(ctx).pop();
-                                  messenger.showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                          '${c.displayName} imported from contacts'),
-                                    ),
-                                  );
-                                },
-                                child: const Text('Import'),
-                              ),
-                            );
-                          },
-                        ),
-                ),
-              ],
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(ctx).bottom,
             ),
-          ),
+            child: DraggableScrollableSheet(
+              expand: false,
+              initialChildSize: 0.65,
+              minChildSize: 0.4,
+              maxChildSize: 0.9,
+              builder: (ctx, scrollCtrl) => Column(
+                children: [
+                  const SizedBox(height: 10),
+                  Container(
+                    width: 36,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: Colors.grey.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const Padding(
+                    padding: EdgeInsets.fromLTRB(16, 14, 16, 8),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.contacts_outlined,
+                          size: 19,
+                          color: AppColors.primary,
+                        ),
+                        SizedBox(width: 8),
+                        Text(
+                          'Import from System Contacts',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                    child: SearchField(
+                      hint: 'Search system contacts',
+                      onChanged: (v) =>
+                          setModalState(() => query = v.trim().toLowerCase()),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: filtered.isEmpty
+                        ? const Center(
+                            child: Text(
+                              'No new contacts available to import.',
+                              style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 13,
+                              ),
+                            ),
+                          )
+                        : ListView.separated(
+                            controller: scrollCtrl,
+                            itemCount: filtered.length,
+                            separatorBuilder: (_, _) =>
+                                const Divider(height: 1, indent: 64),
+                            itemBuilder: (ctx, i) {
+                              final c = filtered[i];
+                              final phone = c.phones.first.number;
+                              final email = c.emails.isNotEmpty
+                                  ? c.emails.first.address
+                                  : '';
+                              final color =
+                                  _contactAvatarPalette[i %
+                                      _contactAvatarPalette.length];
+                              final preview = Person(
+                                id: 'preview-$i',
+                                name: c.displayName,
+                                phone: phone,
+                                email: email,
+                                relation: PersonRelation.friend,
+                                avatarColorValue: color,
+                                createdAt: DateTime.now(),
+                              );
+                              return ListTile(
+                                leading: PersonAvatar(person: preview),
+                                title: Text(
+                                  c.displayName,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                                subtitle: Text(
+                                  phone,
+                                  style: const TextStyle(fontSize: 12),
+                                ),
+                                trailing: TextButton(
+                                  onPressed: () async {
+                                    final person = Person(
+                                      id: const Uuid().v4(),
+                                      name: c.displayName,
+                                      phone: phone,
+                                      email: email,
+                                      relation: PersonRelation.friend,
+                                      avatarColorValue: color,
+                                      createdAt: DateTime.now(),
+                                    );
+                                    await ref
+                                        .read(peopleProvider.notifier)
+                                        .add(person);
+                                    imported = person;
+                                    if (ctx.mounted) Navigator.of(ctx).pop();
+                                    messenger.showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          '${c.displayName} imported from contacts',
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: const Text('Import'),
+                                ),
+                              );
+                            },
+                          ),
+                  ),
+                ],
+              ),
+            ),
           ),
         );
       },

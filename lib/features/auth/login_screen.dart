@@ -30,7 +30,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
     await Future<void>.delayed(const Duration(milliseconds: 250));
-    await ref.read(profileProvider.notifier).loginDemo(
+    await ref
+        .read(profileProvider.notifier)
+        .loginDemo(
           email: _emailCtrl.text.trim(),
         );
     if (!mounted) return;
@@ -41,8 +43,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final muted =
-        isDark ? AppColors.darkTextSecondary : AppColors.lightTextSecondary;
+    final muted = isDark
+        ? AppColors.darkTextSecondary
+        : AppColors.lightTextSecondary;
 
     return Scaffold(
       body: SafeArea(
@@ -70,8 +73,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     const SizedBox(height: 8),
                     Text(
                       'Track lending, borrowing, and group splits with your local ledger.',
-                      style:
-                          TextStyle(fontSize: 14, color: muted, height: 1.4),
+                      style: TextStyle(fontSize: 14, color: muted, height: 1.4),
                     ),
                     const SizedBox(height: 28),
                     Form(
