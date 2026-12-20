@@ -9,7 +9,6 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.8
   flutter_riverpod: ^2.6.1
   go_router: ^14.6.2
   freezed_annotation: ^2.4.4
@@ -20,8 +19,11 @@ dependencies:
   path_provider: ^2.1.5
   share_plus: ^10.1.4
   uuid: ^4.5.1
-  google_fonts: ^6.2.1
   flutter_contacts: ^1.1.9+2
+  supabase_flutter: ^2.8.4
+  sqflite: ^2.4.2
+  path: ^1.9.1
+  connectivity_plus: ^7.0.0
 
 dev_dependencies:
   flutter_test:
@@ -43,3 +45,16 @@ flutter_launcher_icons:
 
 flutter:
   uses-material-design: true
+  fonts:
+    - family: GoogleSansFlex
+      fonts:
+        - asset: assets/fonts/GoogleSansFlex-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/GoogleSansFlex-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GoogleSansFlex-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/GoogleSansFlex-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/GoogleSansFlex-ExtraBold.ttf
+          weight: 800

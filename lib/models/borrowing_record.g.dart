@@ -24,7 +24,9 @@ _$BorrowingRecordImpl _$$BorrowingRecordImplFromJson(
     json['interestFrequency'],
   ),
   startDate: DateTime.parse(json['startDate'] as String),
-  dueDate: DateTime.parse(json['dueDate'] as String),
+  dueDate: json['dueDate'] == null
+      ? null
+      : DateTime.parse(json['dueDate'] as String),
   status: $enumDecode(_$LoanStatusEnumMap, json['status']),
   notes: json['notes'] as String? ?? '',
   createdAt: DateTime.parse(json['createdAt'] as String),
@@ -43,7 +45,7 @@ Map<String, dynamic> _$$BorrowingRecordImplToJson(
   'interestType': _$InterestTypeEnumMap[instance.interestType]!,
   'interestFrequency': _$InterestFrequencyEnumMap[instance.interestFrequency]!,
   'startDate': instance.startDate.toIso8601String(),
-  'dueDate': instance.dueDate.toIso8601String(),
+  'dueDate': instance.dueDate?.toIso8601String(),
   'status': _$LoanStatusEnumMap[instance.status]!,
   'notes': instance.notes,
   'createdAt': instance.createdAt.toIso8601String(),

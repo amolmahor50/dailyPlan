@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:decimal/decimal.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../data/local/local_database.dart';
 import '../models/app_settings.dart';
 import '../models/borrowing_record.dart';
 import '../models/ledger_transaction.dart';
@@ -7,30 +10,82 @@ import '../models/lending_record.dart';
 import '../models/person.dart';
 import '../models/repayment_record.dart';
 import '../models/split_expense.dart';
-import '../repositories/mock_repositories.dart';
+import '../repositories/admin_users_repository.dart';
+import '../repositories/offline_repositories.dart';
+import '../repositories/offline_sync_service.dart';
 import '../repositories/repository_interfaces.dart';
 
 // ---------------------------------------------------------------------------
-// Repository Providers (Swap these with API implementations in production)
+// Supabase Client, Local SQLite, Sync & Repository Providers
 // ---------------------------------------------------------------------------
 
+final supabaseClientProvider = Provider<SupabaseClient>(
+  (ref) => Supabase.instance.client,
+);
+
+final localDatabaseProvider = Provider<LocalDatabase>(
+  (ref) => LocalDatabase.instance,
+);
+
+final Provider<OfflineSyncService> offlineSyncServiceProvider =
+    Provider<OfflineSyncService>((ref) {
+  final service = OfflineSyncService(
+    client: ref.watch(supabaseClientProvider),
+    localDb: ref.watch(localDatabaseProvider),
+  );
+  service.startListening(
+    onSynced: () {
+      ref.read(profileProvider.notifier).reloadAllData();
+    },
+  );
+  service.onRemoteUpdated = () {
+    ref.read(profileProvider.notifier).reloadAllData();
+  };
+  ref.onDispose(service.dispose);
+  return service;
+});
+
 final peopleRepoProvider = Provider<PeopleRepository>(
-  (ref) => MockPeopleRepository(),
+  (ref) => OfflinePeopleRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 final lendingRepoProvider = Provider<LendingRepository>(
-  (ref) => MockLendingRepository(),
+  (ref) => OfflineLendingRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 final borrowingRepoProvider = Provider<BorrowingRepository>(
-  (ref) => MockBorrowingRepository(),
+  (ref) => OfflineBorrowingRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 final splitRepoProvider = Provider<SplitRepository>(
-  (ref) => MockSplitRepository(),
+  (ref) => OfflineSplitRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 final repaymentRepoProvider = Provider<RepaymentRepository>(
-  (ref) => MockRepaymentRepository(),
+  (ref) => OfflineRepaymentRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 final settingsRepoProvider = Provider<SettingsRepository>(
-  (ref) => MockSettingsRepository(),
+  (ref) => OfflineSettingsRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+    ref.watch(offlineSyncServiceProvider),
+  ),
 );
 
 // ---------------------------------------------------------------------------
@@ -60,13 +115,6 @@ class PeopleNotifier extends StateNotifier<List<Person>> {
   Future<void> delete(String id) async {
     await _repo.delete(id);
     await load();
-  }
-
-  void reset() {
-    if (_repo is MockPeopleRepository) {
-      _repo.reset();
-      load();
-    }
   }
 }
 
@@ -100,13 +148,6 @@ class LendingNotifier extends StateNotifier<List<LendingRecord>> {
     await _repo.delete(id);
     await load();
   }
-
-  void reset() {
-    if (_repo is MockLendingRepository) {
-      _repo.reset();
-      load();
-    }
-  }
 }
 
 final lendingProvider =
@@ -138,13 +179,6 @@ class BorrowingNotifier extends StateNotifier<List<BorrowingRecord>> {
     await _repo.delete(id);
     await load();
   }
-
-  void reset() {
-    if (_repo is MockBorrowingRepository) {
-      _repo.reset();
-      load();
-    }
-  }
 }
 
 final borrowingProvider =
@@ -175,13 +209,6 @@ class SplitsNotifier extends StateNotifier<List<SplitExpense>> {
   Future<void> delete(String id) async {
     await _repo.delete(id);
     await load();
-  }
-
-  void reset() {
-    if (_repo is MockSplitRepository) {
-      _repo.reset();
-      load();
-    }
   }
 }
 
@@ -308,13 +335,6 @@ class RepaymentsNotifier extends StateNotifier<List<RepaymentRecord>> {
     await _repo.delete(id);
     await load();
   }
-
-  void reset() {
-    if (_repo is MockRepaymentRepository) {
-      _repo.reset();
-      load();
-    }
-  }
 }
 
 final repaymentsProvider =
@@ -333,14 +353,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   }
 
   Future<void> update(AppSettings settings) async {
-    state = await _repo.updateSettings(settings);
-  }
-
-  void reset() {
-    if (_repo is MockSettingsRepository) {
-      _repo.reset();
-      load();
-    }
+    state = settings;
+    unawaited(_repo.updateSettings(settings));
   }
 }
 
@@ -351,18 +365,20 @@ final settingsProvider = StateNotifierProvider<SettingsNotifier, AppSettings>((
 });
 
 class ProfileNotifier extends StateNotifier<UserProfile> {
-  ProfileNotifier(this._repo)
+  ProfileNotifier(this._repo, this._ref)
     : super(
         const UserProfile(
-          id: 'user-demo-1',
-          name: 'Alex Morgan',
-          email: 'alex.morgan@lendledger.demo',
-          phone: '+1 (555) 234-8910',
+          id: '',
+          name: '',
+          email: '',
+          phone: '',
+          isLoggedIn: false,
         ),
       ) {
     load();
   }
   final SettingsRepository _repo;
+  final Ref _ref;
 
   Future<void> load() async {
     state = await _repo.getProfile();
@@ -372,39 +388,112 @@ class ProfileNotifier extends StateNotifier<UserProfile> {
     state = await _repo.updateProfile(profile);
   }
 
-  Future<void> loginDemo({String? name, String? email}) async {
-    final updated = state.copyWith(
-      name: (name != null && name.trim().isNotEmpty) ? name.trim() : state.name,
-      email: (email != null && email.trim().isNotEmpty)
-          ? email.trim()
-          : state.email,
-      isLoggedIn: true,
+  Future<void> signIn({required String email, required String password}) async {
+    final client = _ref.read(supabaseClientProvider);
+    await client.auth.signInWithPassword(
+      email: email.trim(),
+      password: password,
     );
-    state = await _repo.updateProfile(updated);
+    await load();
+    if (!state.isActive && !state.isAdmin) {
+      await signOut();
+      throw const AuthException(
+        'Your account has been deactivated by an administrator.',
+      );
+    }
+    await reloadAllData();
   }
 
-  Future<void> logoutDemo() async {
-    state = await _repo.updateProfile(state.copyWith(isLoggedIn: false));
+  Future<void> signOut() async {
+    final client = _ref.read(supabaseClientProvider);
+    await client.auth.signOut();
+    state = const UserProfile(
+      id: '',
+      name: '',
+      email: '',
+      phone: '',
+      isLoggedIn: false,
+    );
+    await reloadAllData();
+  }
+
+  Future<void> reloadAllData() async {
+    await Future.wait([
+      load(),
+      _ref.read(settingsProvider.notifier).load(),
+      _ref.read(peopleProvider.notifier).load(),
+      _ref.read(lendingProvider.notifier).load(),
+      _ref.read(borrowingProvider.notifier).load(),
+      _ref.read(splitsProvider.notifier).load(),
+      _ref.read(repaymentsProvider.notifier).load(),
+    ]);
   }
 }
 
-final profileProvider = StateNotifierProvider<ProfileNotifier, UserProfile>((
-  ref,
-) {
-  return ProfileNotifier(ref.watch(settingsRepoProvider));
-});
+final StateNotifierProvider<ProfileNotifier, UserProfile> profileProvider =
+    StateNotifierProvider<ProfileNotifier, UserProfile>((ref) {
+      return ProfileNotifier(ref.watch(settingsRepoProvider), ref);
+    });
 
-/// Tracks initial app data loading with a short delay so content skeletons
-/// are visible before data settles.
+final adminUsersRepoProvider = Provider<AdminUsersRepository>(
+  (ref) => AdminUsersRepository(
+    ref.watch(supabaseClientProvider),
+    ref.watch(localDatabaseProvider),
+  ),
+);
+
+class AdminUsersNotifier extends StateNotifier<AsyncValue<List<UserProfile>>> {
+  AdminUsersNotifier(this._repo) : super(const AsyncValue.loading());
+
+  final AdminUsersRepository _repo;
+
+  Future<void> load() async {
+    state = const AsyncValue.loading();
+    try {
+      final users = await _repo.getAllUsers();
+      state = AsyncValue.data(users);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> createUser({
+    required String name,
+    required String email,
+    required String password,
+    required AppRole appRole,
+  }) async {
+    await _repo.createUser(
+      name: name,
+      email: email,
+      password: password,
+      appRole: appRole,
+    );
+    await load();
+  }
+
+  Future<void> updateAccess({
+    required String userId,
+    required AppRole appRole,
+    required bool isActive,
+  }) async {
+    await _repo.updateUserAccess(
+      userId: userId,
+      appRole: appRole,
+      isActive: isActive,
+    );
+    await load();
+  }
+}
+
+final adminUsersProvider =
+    StateNotifierProvider<AdminUsersNotifier, AsyncValue<List<UserProfile>>>(
+      (ref) => AdminUsersNotifier(ref.watch(adminUsersRepoProvider)),
+    );
+
+/// Tracks initial app data loading without artificial delays.
 class InitialLoadNotifier extends StateNotifier<bool> {
-  InitialLoadNotifier() : super(true) {
-    _start();
-  }
-
-  Future<void> _start() async {
-    await Future<void>.delayed(const Duration(milliseconds: 550));
-    if (mounted) state = false;
-  }
+  InitialLoadNotifier() : super(false);
 }
 
 final isInitialLoadingProvider =
@@ -483,11 +572,17 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
       final remI = l.accruedInterest(asOfDate: now) - paidI;
       if (remI > Decimal.zero) interestReceivable += remI;
 
-      final dueDay = DateTime(l.dueDate.year, l.dueDate.month, l.dueDate.day);
-      if (dueDay.isBefore(today)) {
-        overdueCount++;
-      } else if (dueDay.difference(today).inDays <= 14) {
-        upcomingDueCount++;
+      if (l.dueDate != null) {
+        final dueDay = DateTime(
+          l.dueDate!.year,
+          l.dueDate!.month,
+          l.dueDate!.day,
+        );
+        if (dueDay.isBefore(today)) {
+          overdueCount++;
+        } else if (dueDay.difference(today).inDays <= 14) {
+          upcomingDueCount++;
+        }
       }
     }
   }
@@ -517,11 +612,17 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
       final remI = b.accruedInterest(asOfDate: now) - paidI;
       if (remI > Decimal.zero) interestPayable += remI;
 
-      final dueDay = DateTime(b.dueDate.year, b.dueDate.month, b.dueDate.day);
-      if (dueDay.isBefore(today)) {
-        overdueCount++;
-      } else if (dueDay.difference(today).inDays <= 14) {
-        upcomingDueCount++;
+      if (b.dueDate != null) {
+        final dueDay = DateTime(
+          b.dueDate!.year,
+          b.dueDate!.month,
+          b.dueDate!.day,
+        );
+        if (dueDay.isBefore(today)) {
+          overdueCount++;
+        } else if (dueDay.difference(today).inDays <= 14) {
+          upcomingDueCount++;
+        }
       }
     }
   }
@@ -529,8 +630,12 @@ final dashboardSummaryProvider = Provider<DashboardSummary>((ref) {
   var splitReceivable = Decimal.zero;
   for (final s in splits) {
     splitReceivable += s.totalReceivable;
-    if (!s.isFullySettled) {
-      final dueDay = DateTime(s.dueDate.year, s.dueDate.month, s.dueDate.day);
+    if (!s.isFullySettled && s.dueDate != null) {
+      final dueDay = DateTime(
+        s.dueDate!.year,
+        s.dueDate!.month,
+        s.dueDate!.day,
+      );
       if (dueDay.isBefore(today)) {
         overdueCount++;
       } else if (dueDay.difference(today).inDays <= 14) {
@@ -586,10 +691,11 @@ final ledgerTransactionsProvider = Provider<List<LedgerTransaction>>((ref) {
   for (final l in lendings) {
     final isOverdue =
         l.status != LoanStatus.settled &&
+        l.dueDate != null &&
         DateTime(
-          l.dueDate.year,
-          l.dueDate.month,
-          l.dueDate.day,
+          l.dueDate!.year,
+          l.dueDate!.month,
+          l.dueDate!.day,
         ).isBefore(today);
     list.add(
       LedgerTransaction(
@@ -614,10 +720,11 @@ final ledgerTransactionsProvider = Provider<List<LedgerTransaction>>((ref) {
   for (final b in borrowings) {
     final isOverdue =
         b.status != LoanStatus.settled &&
+        b.dueDate != null &&
         DateTime(
-          b.dueDate.year,
-          b.dueDate.month,
-          b.dueDate.day,
+          b.dueDate!.year,
+          b.dueDate!.month,
+          b.dueDate!.day,
         ).isBefore(today);
     list.add(
       LedgerTransaction(
@@ -642,10 +749,11 @@ final ledgerTransactionsProvider = Provider<List<LedgerTransaction>>((ref) {
   for (final s in splits) {
     final isOverdue =
         !s.isFullySettled &&
+        s.dueDate != null &&
         DateTime(
-          s.dueDate.year,
-          s.dueDate.month,
-          s.dueDate.day,
+          s.dueDate!.year,
+          s.dueDate!.month,
+          s.dueDate!.day,
         ).isBefore(today);
     list.add(
       LedgerTransaction(

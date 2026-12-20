@@ -20,7 +20,7 @@ class BorrowingRecord with _$BorrowingRecord {
     required InterestType interestType,
     required InterestFrequency interestFrequency,
     required DateTime startDate,
-    required DateTime dueDate,
+    DateTime? dueDate,
     required LoanStatus status,
     @Default('') String notes,
     required DateTime createdAt,

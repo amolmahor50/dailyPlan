@@ -35,8 +35,8 @@ class _SplitsScreenState extends ConsumerState<SplitsScreen> {
     final isLoading = ref.watch(isInitialLoadingProvider) || _isRefreshing;
     final currency = ref.watch(settingsProvider).currencyCode;
 
-    String personName(String id) =>
-        people.where((p) => p.id == id).firstOrNull?.name ?? '';
+    final namesById = {for (final p in people) p.id: p.name};
+    String personName(String id) => namesById[id] ?? '';
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -44,10 +44,11 @@ class _SplitsScreenState extends ConsumerState<SplitsScreen> {
     final filtered = splits.where((s) {
       final isOverdue =
           !s.isFullySettled &&
+          s.dueDate != null &&
           DateTime(
-            s.dueDate.year,
-            s.dueDate.month,
-            s.dueDate.day,
+            s.dueDate!.year,
+            s.dueDate!.month,
+            s.dueDate!.day,
           ).isBefore(today);
       final matchesStatus = switch (_statusFilter) {
         null => true,
@@ -129,14 +130,10 @@ class _SplitsScreenState extends ConsumerState<SplitsScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: _refresh,
-                    child: ListView(
-                      padding: const EdgeInsets.only(bottom: 84),
-                      children: [
-                        FlatSection(
-                          children: [
-                            for (final s in filtered)
-                              Builder(
-                                builder: (context) {
+                    child: FlatListView(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                                  final s = filtered[index];
                                   final progress =
                                       s.totalAllocated > Decimal.zero
                                       ? (s.totalPaid.toDouble() /
@@ -232,11 +229,7 @@ class _SplitsScreenState extends ConsumerState<SplitsScreen> {
                                       ),
                                     ),
                                   );
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                      },
                     ),
                   ),
           ),

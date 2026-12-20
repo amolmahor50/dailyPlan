@@ -24,12 +24,13 @@ class FlatSection extends StatelessWidget {
     return Container(
       margin: margin,
       decoration: BoxDecoration(
-        color: surface,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: border, width: 0.9),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+      child: Material(
+        color: surface,
+        borderRadius: BorderRadius.circular(11.5),
+        clipBehavior: Clip.antiAlias,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -40,6 +41,76 @@ class FlatSection extends StatelessWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Lazy, card-styled list that builds items only when they scroll into view.
+/// Use this instead of a [FlatSection] inside a [ListView] for long lists.
+class FlatListView extends StatelessWidget {
+  const FlatListView({
+    super.key,
+    required this.itemCount,
+    required this.itemBuilder,
+    this.dividerIndent = 16,
+    this.horizontalMargin = 16,
+    this.bottomPadding = 84,
+  });
+
+  final int itemCount;
+  final IndexedWidgetBuilder itemBuilder;
+  final double dividerIndent;
+  final double horizontalMargin;
+  final double bottomPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    if (itemCount == 0) return const SizedBox.shrink();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final surface = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final border = isDark ? AppColors.darkBorder : AppColors.lightBorder;
+    final side = BorderSide(color: border, width: 0.9);
+
+    return ListView.separated(
+      padding: EdgeInsets.fromLTRB(
+        horizontalMargin,
+        0,
+        horizontalMargin,
+        bottomPadding,
+      ),
+      itemCount: itemCount,
+      itemBuilder: (context, index) {
+        final isFirst = index == 0;
+        final isLast = index == itemCount - 1;
+        return Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: surface,
+            border: Border(
+              left: side,
+              right: side,
+              top: isFirst ? side : BorderSide.none,
+              bottom: isLast ? side : BorderSide.none,
+            ),
+            borderRadius: BorderRadius.vertical(
+              top: isFirst ? const Radius.circular(12) : Radius.zero,
+              bottom: isLast ? const Radius.circular(12) : Radius.zero,
+            ),
+          ),
+          child: Material(
+            color: surface,
+            child: itemBuilder(context, index),
+          ),
+        );
+      },
+      separatorBuilder: (_, _) => Container(
+        decoration: BoxDecoration(
+          color: surface,
+          border: Border(left: side, right: side),
+        ),
+        padding: EdgeInsets.only(left: dividerIndent, right: 16),
+        child: const Divider(height: 1),
       ),
     );
   }

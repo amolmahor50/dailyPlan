@@ -40,7 +40,7 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
   SplitMethod _method = SplitMethod.equal;
   bool _includeMe = true;
   DateTime _date = DateTime.now();
-  DateTime _dueDate = DateTime.now().add(const Duration(days: 14));
+  DateTime? _dueDate;
   bool _initialized = false;
   bool _isSaving = false;
 
@@ -527,15 +527,19 @@ class _CreateSplitScreenState extends ConsumerState<CreateSplitScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: LedgerDateField(
-                          label: 'Due Date',
-                          formattedDate: AppFormatters.formatDate(
-                            _dueDate,
-                            pattern: settings.dateFormat,
-                          ),
+                          label: 'Due Date (Optional)',
+                          formattedDate: _dueDate != null
+                              ? AppFormatters.formatDate(
+                                  _dueDate!,
+                                  pattern: settings.dateFormat,
+                                )
+                              : 'Optional',
                           onTap: () async {
                             final d = await showDatePicker(
                               context: context,
-                              initialDate: _dueDate,
+                              initialDate:
+                                  _dueDate ??
+                                  _date.add(const Duration(days: 14)),
                               firstDate: _date,
                               lastDate: DateTime(2035),
                             );

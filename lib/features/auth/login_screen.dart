@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme/app_colors.dart';
 import '../../providers/app_providers.dart';
 import '../../shared_widgets/form_fields.dart';
@@ -14,8 +15,8 @@ class LoginScreen extends ConsumerStatefulWidget {
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController(text: 'alex.morgan@gmail.com');
-  final _passwordCtrl = TextEditingController(text: 'demo1234');
+  final _emailCtrl = TextEditingController();
+  final _passwordCtrl = TextEditingController();
   bool _obscure = true;
   bool _isLoading = false;
 
@@ -29,15 +30,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   Future<void> _handleSignIn() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _isLoading = true);
-    await Future<void>.delayed(const Duration(milliseconds: 250));
-    await ref
-        .read(profileProvider.notifier)
-        .loginDemo(
-          email: _emailCtrl.text.trim(),
-        );
-    if (!mounted) return;
-    setState(() => _isLoading = false);
-    context.go('/dashboard');
+    try {
+      await ref
+          .read(profileProvider.notifier)
+          .signIn(
+            email: _emailCtrl.text.trim(),
+            password: _passwordCtrl.text,
+          );
+      if (!mounted) return;
+      context.go('/dashboard');
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Sign in failed: $e')),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -82,6 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                         children: [
                           LedgerTextField(
                             label: 'Email *',
+                            hint: 'Enter your email',
                             controller: _emailCtrl,
                             keyboardType: TextInputType.emailAddress,
                             prefixIcon: Icons.mail_outline_rounded,
@@ -95,6 +110,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                           const SizedBox(height: 14),
                           LedgerTextField(
                             label: 'Passcode *',
+                            hint: 'Enter your passcode',
                             controller: _passwordCtrl,
                             obscureText: _obscure,
                             prefixIcon: Icons.lock_outline_rounded,

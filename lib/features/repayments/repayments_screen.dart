@@ -27,8 +27,8 @@ class _RepaymentsScreenState extends ConsumerState<RepaymentsScreen> {
     final isLoading = ref.watch(isInitialLoadingProvider);
     final currency = settings.currencyCode;
 
-    String personName(String id) =>
-        people.where((p) => p.id == id).firstOrNull?.name ?? 'Unknown';
+    final namesById = {for (final p in people) p.id: p.name};
+    String personName(String id) => namesById[id] ?? 'Unknown';
 
     final filtered = repayments.where((r) {
       final matchesType = _filter == null || r.targetType == _filter;
@@ -98,15 +98,11 @@ class _RepaymentsScreenState extends ConsumerState<RepaymentsScreen> {
                       actionLabel: 'Add Payment',
                       onAction: () => context.push('/repayments/add'),
                     )
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 84),
-                      children: [
-                        FlatSection(
-                          dividerIndent: 60,
-                          children: [
-                            for (final r in filtered)
-                              Builder(
-                                builder: (context) {
+                  : FlatListView(
+                      itemCount: filtered.length,
+                      dividerIndent: 60,
+                      itemBuilder: (context, index) {
+                                  final r = filtered[index];
                                   final isOut =
                                       r.targetType ==
                                       RepaymentTargetType.borrowing;
@@ -166,11 +162,7 @@ class _RepaymentsScreenState extends ConsumerState<RepaymentsScreen> {
                                       ),
                                     ),
                                   );
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                      },
                     ),
             ),
           ],

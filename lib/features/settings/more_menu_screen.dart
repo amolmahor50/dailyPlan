@@ -95,10 +95,18 @@ class MoreMenuScreen extends ConsumerWidget {
                   ),
                 ),
                 subtitle: Text(
-                  profile.email,
+                  '${profile.email} • ${profile.isAdmin ? 'Admin' : 'User'}',
                   style: const TextStyle(fontSize: 12),
                 ),
               ),
+              if (profile.isAdmin)
+                _MenuTile(
+                  icon: Icons.admin_panel_settings_outlined,
+                  color: AppColors.primary,
+                  title: 'Manage Users',
+                  subtitle: 'Create users, assign roles & access',
+                  onTap: () => context.push('/admin/users'),
+                ),
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -156,7 +164,7 @@ class MoreMenuScreen extends ConsumerWidget {
                     confirmLabel: 'Sign Out',
                   );
                   if (ok && context.mounted) {
-                    await ref.read(profileProvider.notifier).logoutDemo();
+                    await ref.read(profileProvider.notifier).signOut();
                     if (context.mounted) context.go('/login');
                   }
                 },

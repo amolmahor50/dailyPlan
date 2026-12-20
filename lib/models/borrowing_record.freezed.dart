@@ -31,7 +31,7 @@ mixin _$BorrowingRecord {
   InterestType get interestType => throw _privateConstructorUsedError;
   InterestFrequency get interestFrequency => throw _privateConstructorUsedError;
   DateTime get startDate => throw _privateConstructorUsedError;
-  DateTime get dueDate => throw _privateConstructorUsedError;
+  DateTime? get dueDate => throw _privateConstructorUsedError;
   LoanStatus get status => throw _privateConstructorUsedError;
   String get notes => throw _privateConstructorUsedError;
   DateTime get createdAt => throw _privateConstructorUsedError;
@@ -62,7 +62,7 @@ abstract class $BorrowingRecordCopyWith<$Res> {
     InterestType interestType,
     InterestFrequency interestFrequency,
     DateTime startDate,
-    DateTime dueDate,
+    DateTime? dueDate,
     LoanStatus status,
     String notes,
     DateTime createdAt,
@@ -92,7 +92,7 @@ class _$BorrowingRecordCopyWithImpl<$Res, $Val extends BorrowingRecord>
     Object? interestType = null,
     Object? interestFrequency = null,
     Object? startDate = null,
-    Object? dueDate = null,
+    Object? dueDate = freezed,
     Object? status = null,
     Object? notes = null,
     Object? createdAt = null,
@@ -131,10 +131,10 @@ class _$BorrowingRecordCopyWithImpl<$Res, $Val extends BorrowingRecord>
                 ? _value.startDate
                 : startDate // ignore: cast_nullable_to_non_nullable
                       as DateTime,
-            dueDate: null == dueDate
+            dueDate: freezed == dueDate
                 ? _value.dueDate
                 : dueDate // ignore: cast_nullable_to_non_nullable
-                      as DateTime,
+                      as DateTime?,
             status: null == status
                 ? _value.status
                 : status // ignore: cast_nullable_to_non_nullable
@@ -171,7 +171,7 @@ abstract class _$$BorrowingRecordImplCopyWith<$Res>
     InterestType interestType,
     InterestFrequency interestFrequency,
     DateTime startDate,
-    DateTime dueDate,
+    DateTime? dueDate,
     LoanStatus status,
     String notes,
     DateTime createdAt,
@@ -200,7 +200,7 @@ class __$$BorrowingRecordImplCopyWithImpl<$Res>
     Object? interestType = null,
     Object? interestFrequency = null,
     Object? startDate = null,
-    Object? dueDate = null,
+    Object? dueDate = freezed,
     Object? status = null,
     Object? notes = null,
     Object? createdAt = null,
@@ -239,10 +239,10 @@ class __$$BorrowingRecordImplCopyWithImpl<$Res>
             ? _value.startDate
             : startDate // ignore: cast_nullable_to_non_nullable
                   as DateTime,
-        dueDate: null == dueDate
+        dueDate: freezed == dueDate
             ? _value.dueDate
             : dueDate // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
+                  as DateTime?,
         status: null == status
             ? _value.status
             : status // ignore: cast_nullable_to_non_nullable
@@ -272,7 +272,7 @@ class _$BorrowingRecordImpl extends _BorrowingRecord {
     required this.interestType,
     required this.interestFrequency,
     required this.startDate,
-    required this.dueDate,
+    this.dueDate,
     required this.status,
     this.notes = '',
     required this.createdAt,
@@ -300,7 +300,7 @@ class _$BorrowingRecordImpl extends _BorrowingRecord {
   @override
   final DateTime startDate;
   @override
-  final DateTime dueDate;
+  final DateTime? dueDate;
   @override
   final LoanStatus status;
   @override
@@ -385,7 +385,7 @@ abstract class _BorrowingRecord extends BorrowingRecord {
     required final InterestType interestType,
     required final InterestFrequency interestFrequency,
     required final DateTime startDate,
-    required final DateTime dueDate,
+    final DateTime? dueDate,
     required final LoanStatus status,
     final String notes,
     required final DateTime createdAt,
@@ -414,7 +414,7 @@ abstract class _BorrowingRecord extends BorrowingRecord {
   @override
   DateTime get startDate;
   @override
-  DateTime get dueDate;
+  DateTime? get dueDate;
   @override
   LoanStatus get status;
   @override

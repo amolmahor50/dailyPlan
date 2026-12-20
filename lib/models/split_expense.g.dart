@@ -90,7 +90,9 @@ _$SplitExpenseImpl _$$SplitExpenseImplFromJson(Map<String, dynamic> json) =>
       ),
       splitMethod: $enumDecode(_$SplitMethodEnumMap, json['splitMethod']),
       date: DateTime.parse(json['date'] as String),
-      dueDate: DateTime.parse(json['dueDate'] as String),
+      dueDate: json['dueDate'] == null
+          ? null
+          : DateTime.parse(json['dueDate'] as String),
       participants: (json['participants'] as List<dynamic>)
           .map((e) => SplitParticipant.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -113,7 +115,7 @@ Map<String, dynamic> _$$SplitExpenseImplToJson(_$SplitExpenseImpl instance) =>
       ),
       'splitMethod': _$SplitMethodEnumMap[instance.splitMethod]!,
       'date': instance.date.toIso8601String(),
-      'dueDate': instance.dueDate.toIso8601String(),
+      'dueDate': instance.dueDate?.toIso8601String(),
       'participants': instance.participants,
       'entries': instance.entries,
       'notes': instance.notes,

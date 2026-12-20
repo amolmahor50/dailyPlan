@@ -41,19 +41,29 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
     final isLoading = ref.watch(isInitialLoadingProvider) || _isRefreshing;
     final currency = settings.currencyCode;
 
-    String personName(String id) =>
-        people.where((p) => p.id == id).firstOrNull?.name ?? 'Unknown';
+    final namesById = {for (final p in people) p.id: p.name};
+    String personName(String id) => namesById[id] ?? 'Unknown';
 
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
 
+    // Precompute paid principal per borrowing once instead of filtering
+    // repayments for each row during build.
+    final paidPrincipalByLoan = <String, Decimal>{};
+    for (final r in repayments) {
+      if (r.targetType != RepaymentTargetType.borrowing) continue;
+      paidPrincipalByLoan[r.targetId] =
+          (paidPrincipalByLoan[r.targetId] ?? Decimal.zero) + r.principalPaid;
+    }
+
     final filtered = borrowings.where((b) {
       final isOverdue =
           b.status != LoanStatus.settled &&
+          b.dueDate != null &&
           DateTime(
-            b.dueDate.year,
-            b.dueDate.month,
-            b.dueDate.day,
+            b.dueDate!.year,
+            b.dueDate!.month,
+            b.dueDate!.day,
           ).isBefore(today);
       final effectiveStatus = isOverdue ? LoanStatus.overdue : b.status;
       final matchesFilter = switch (_filter) {
@@ -133,32 +143,20 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: _refresh,
-                    child: ListView(
-                      padding: const EdgeInsets.only(bottom: 84),
-                      children: [
-                        FlatSection(
-                          children: [
-                            for (final b in filtered)
-                              Builder(
-                                builder: (context) {
+                    child: FlatListView(
+                      itemCount: filtered.length,
+                      itemBuilder: (context, index) {
+                                  final b = filtered[index];
                                   final isOverdue =
                                       b.status != LoanStatus.settled &&
+                                      b.dueDate != null &&
                                       DateTime(
-                                        b.dueDate.year,
-                                        b.dueDate.month,
-                                        b.dueDate.day,
+                                        b.dueDate!.year,
+                                        b.dueDate!.month,
+                                        b.dueDate!.day,
                                       ).isBefore(today);
-                                  final paidP = repayments
-                                      .where(
-                                        (r) =>
-                                            r.targetType ==
-                                                RepaymentTargetType.borrowing &&
-                                            r.targetId == b.id,
-                                      )
-                                      .fold(
-                                        Decimal.zero,
-                                        (s, r) => s + r.principalPaid,
-                                      );
+                                  final paidP =
+                                      paidPrincipalByLoan[b.id] ?? Decimal.zero;
                                   final remP =
                                       (b.principalAmount - paidP) < Decimal.zero
                                       ? Decimal.zero
@@ -227,11 +225,7 @@ class _BorrowingScreenState extends ConsumerState<BorrowingScreen> {
                                       ),
                                     ),
                                   );
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                      },
                     ),
                   ),
           ),

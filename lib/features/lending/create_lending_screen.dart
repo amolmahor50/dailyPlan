@@ -40,7 +40,7 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
   InterestType _interestType = InterestType.simple;
   InterestFrequency _frequency = InterestFrequency.yearly;
   DateTime _startDate = DateTime.now();
-  DateTime _dueDate = DateTime.now().add(const Duration(days: 30));
+  DateTime? _dueDate;
   bool _initialized = false;
   bool _isSaving = false;
 
@@ -57,7 +57,10 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
     if (!_withInterest) return Decimal.zero;
     final principal = DecimalUtils.parse(_principalCtrl.text);
     final rate = DecimalUtils.parse(_rateCtrl.text);
-    final days = _dueDate.difference(_startDate).inDays.clamp(0, 36500);
+    final days = (_dueDate ?? _startDate.add(const Duration(days: 30)))
+        .difference(_startDate)
+        .inDays
+        .clamp(0, 36500);
     return DecimalUtils.calculateInterest(
       principal: principal,
       ratePercent: rate,
@@ -283,15 +286,19 @@ class _CreateLendingScreenState extends ConsumerState<CreateLendingScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: LedgerDateField(
-                      label: 'Due Date *',
-                      formattedDate: AppFormatters.formatDate(
-                        _dueDate,
-                        pattern: settings.dateFormat,
-                      ),
+                      label: 'Due Date (Optional)',
+                      formattedDate: _dueDate != null
+                          ? AppFormatters.formatDate(
+                              _dueDate!,
+                              pattern: settings.dateFormat,
+                            )
+                          : 'Optional',
                       onTap: () async {
                         final picked = await showDatePicker(
                           context: context,
-                          initialDate: _dueDate,
+                          initialDate:
+                              _dueDate ??
+                              _startDate.add(const Duration(days: 30)),
                           firstDate: _startDate,
                           lastDate: DateTime(2035),
                         );

@@ -83,15 +83,12 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       title: 'No matching entries',
                       subtitle: 'Try clearing your search or filter.',
                     )
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      children: [
-                        FlatSection(
-                          dividerIndent: 60,
-                          children: [
-                            for (final tx in filtered)
-                              Builder(
-                                builder: (context) {
+                  : FlatListView(
+                      itemCount: filtered.length,
+                      dividerIndent: 60,
+                      bottomPadding: 24,
+                      itemBuilder: (context, index) {
+                                  final tx = filtered[index];
                                   final color = tx.isInflow
                                       ? AppColors.lent
                                       : AppColors.borrowed;
@@ -201,11 +198,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                                       ],
                                     ),
                                   );
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                      },
                     ),
             ),
           ],

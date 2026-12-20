@@ -54,9 +54,11 @@ _$UserProfileImpl _$$UserProfileImplFromJson(Map<String, dynamic> json) =>
       email: json['email'] as String,
       phone: json['phone'] as String,
       role: json['role'] as String? ?? 'Personal Finance & Lending',
-      bio:
-          json['bio'] as String? ??
-          'Demo profile for local in-memory ledger management.',
+      appRole:
+          $enumDecodeNullable(_$AppRoleEnumMap, json['appRole']) ??
+          AppRole.user,
+      isActive: json['isActive'] as bool? ?? true,
+      bio: json['bio'] as String? ?? '',
       isLoggedIn: json['isLoggedIn'] as bool? ?? false,
     );
 
@@ -67,6 +69,10 @@ Map<String, dynamic> _$$UserProfileImplToJson(_$UserProfileImpl instance) =>
       'email': instance.email,
       'phone': instance.phone,
       'role': instance.role,
+      'appRole': _$AppRoleEnumMap[instance.appRole]!,
+      'isActive': instance.isActive,
       'bio': instance.bio,
       'isLoggedIn': instance.isLoggedIn,
     };
+
+const _$AppRoleEnumMap = {AppRole.admin: 'admin', AppRole.user: 'user'};

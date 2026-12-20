@@ -1,18 +1,22 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
-/// Clean, original Material 3 Light and Dark themes using the Outfit typeface.
+/// Clean, original Material 3 Light and Dark themes using Google Sans Flex.
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get lightTheme {
+  static const String _fontFamily = 'GoogleSansFlex';
+
+  static final ThemeData lightTheme = _buildLightTheme();
+  static final ThemeData darkTheme = _buildDarkTheme();
+
+  static ThemeData _buildLightTheme() {
     final base = ThemeData.light(useMaterial3: true);
-    final outfitTextTheme = GoogleFonts.outfitTextTheme(base.textTheme).apply(
+    final textTheme = base.textTheme.apply(
+      fontFamily: _fontFamily,
       bodyColor: AppColors.lightTextPrimary,
       displayColor: AppColors.lightTextPrimary,
     );
-    final outfitFamily = GoogleFonts.outfit().fontFamily;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -26,16 +30,17 @@ class AppTheme {
     return base.copyWith(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.lightBackground,
-      textTheme: outfitTextTheme,
-      primaryTextTheme: outfitTextTheme,
-      appBarTheme: AppBarTheme(
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.lightSurface,
         foregroundColor: AppColors.lightTextPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 16,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: TextStyle(
+          fontFamily: _fontFamily,
           color: AppColors.lightTextPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w700,
@@ -72,13 +77,13 @@ class AppTheme {
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.overdue),
         ),
-        labelStyle: TextStyle(
-          fontFamily: outfitFamily,
+        labelStyle: const TextStyle(
+          fontFamily: _fontFamily,
           color: AppColors.lightTextSecondary,
           fontSize: 14,
         ),
         hintStyle: TextStyle(
-          fontFamily: outfitFamily,
+          fontFamily: _fontFamily,
           color: AppColors.lightTextSecondary.withValues(alpha: 0.72),
           fontSize: 14,
         ),
@@ -91,7 +96,8 @@ class AppTheme {
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -104,7 +110,8 @@ class AppTheme {
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -140,13 +147,15 @@ class AppTheme {
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return GoogleFonts.outfit(
+            return const TextStyle(
+              fontFamily: _fontFamily,
               fontSize: 11.5,
               fontWeight: FontWeight.w600,
               color: AppColors.primary,
             );
           }
-          return GoogleFonts.outfit(
+          return const TextStyle(
+            fontFamily: _fontFamily,
             fontSize: 11.5,
             fontWeight: FontWeight.w500,
             color: AppColors.lightTextSecondary,
@@ -156,13 +165,13 @@ class AppTheme {
     );
   }
 
-  static ThemeData get darkTheme {
+  static ThemeData _buildDarkTheme() {
     final base = ThemeData.dark(useMaterial3: true);
-    final outfitTextTheme = GoogleFonts.outfitTextTheme(base.textTheme).apply(
+    final textTheme = base.textTheme.apply(
+      fontFamily: _fontFamily,
       bodyColor: AppColors.darkTextPrimary,
       displayColor: AppColors.darkTextPrimary,
     );
-    final outfitFamily = GoogleFonts.outfit().fontFamily;
 
     final colorScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primaryDarkAccent,
@@ -176,16 +185,17 @@ class AppTheme {
     return base.copyWith(
       colorScheme: colorScheme,
       scaffoldBackgroundColor: AppColors.darkBackground,
-      textTheme: outfitTextTheme,
-      primaryTextTheme: outfitTextTheme,
-      appBarTheme: AppBarTheme(
+      textTheme: textTheme,
+      primaryTextTheme: textTheme,
+      appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.darkSurface,
         foregroundColor: AppColors.darkTextPrimary,
         elevation: 0,
         scrolledUnderElevation: 0,
         centerTitle: false,
         titleSpacing: 16,
-        titleTextStyle: GoogleFonts.outfit(
+        titleTextStyle: TextStyle(
+          fontFamily: _fontFamily,
           color: AppColors.darkTextPrimary,
           fontSize: 17,
           fontWeight: FontWeight.w700,
@@ -225,13 +235,13 @@ class AppTheme {
           borderRadius: BorderRadius.circular(8),
           borderSide: const BorderSide(color: AppColors.overdue),
         ),
-        labelStyle: TextStyle(
-          fontFamily: outfitFamily,
+        labelStyle: const TextStyle(
+          fontFamily: _fontFamily,
           color: AppColors.darkTextSecondary,
           fontSize: 14,
         ),
         hintStyle: TextStyle(
-          fontFamily: outfitFamily,
+          fontFamily: _fontFamily,
           color: AppColors.darkTextSecondary.withValues(alpha: 0.72),
           fontSize: 14,
         ),
@@ -244,7 +254,8 @@ class AppTheme {
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -257,7 +268,8 @@ class AppTheme {
           minimumSize: const Size(0, 40),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-          textStyle: GoogleFonts.outfit(
+          textStyle: const TextStyle(
+            fontFamily: _fontFamily,
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),
@@ -282,6 +294,34 @@ class AppTheme {
         elevation: 0,
         height: 60,
         indicatorColor: AppColors.primaryDarkAccent.withValues(alpha: 0.16),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const IconThemeData(
+              color: AppColors.primaryDarkAccent,
+              size: 22,
+            );
+          }
+          return const IconThemeData(
+            color: AppColors.darkTextSecondary,
+            size: 21,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              fontFamily: _fontFamily,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primaryDarkAccent,
+            );
+          }
+          return const TextStyle(
+            fontFamily: _fontFamily,
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+            color: AppColors.darkTextSecondary,
+          );
+        }),
       ),
     );
   }

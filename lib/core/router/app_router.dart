@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../features/admin/admin_users_screen.dart';
 import '../../features/borrowing/borrowing_screen.dart';
 import '../../features/dashboard/dashboard_screen.dart';
 import '../../features/lending/lending_screen.dart';
@@ -18,9 +20,14 @@ import 'splits_routes.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 final appRouterProvider = Provider<GoRouter>((ref) {
+  var isLoggedIn = false;
+  try {
+    isLoggedIn = Supabase.instance.client.auth.currentSession != null;
+  } catch (_) {}
+
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
-    initialLocation: '/splash',
+    initialLocation: isLoggedIn ? '/dashboard' : '/splash',
     routes: [
       ...authRoutes,
       StatefulShellRoute.indexedStack(
@@ -76,6 +83,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ...splitsRoutes,
       ...repaymentsRoutes,
       ...reportsRoutes,
+      GoRoute(
+        path: '/admin/users',
+        builder: (context, state) => const AdminUsersScreen(),
+      ),
     ],
   );
 });

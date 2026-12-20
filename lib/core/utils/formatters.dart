@@ -81,7 +81,8 @@ class AppFormatters {
     return DateFormat('dd/MM/yyyy').format(date);
   }
 
-  static String formatRelativeDue(DateTime dueDate, {DateTime? now}) {
+  static String formatRelativeDue(DateTime? dueDate, {DateTime? now}) {
+    if (dueDate == null) return 'No due date';
     final today = now ?? DateTime.now();
     final startOfToday = DateTime(today.year, today.month, today.day);
     final startOfDue = DateTime(dueDate.year, dueDate.month, dueDate.day);

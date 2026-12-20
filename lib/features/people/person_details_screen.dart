@@ -237,7 +237,9 @@ class PersonDetailsScreen extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        'Due ${AppFormatters.formatDate(l.dueDate, pattern: settings.dateFormat)}',
+                        l.dueDate != null
+                            ? 'Due ${AppFormatters.formatDate(l.dueDate!, pattern: settings.dateFormat)}'
+                            : 'No due date',
                         style: const TextStyle(fontSize: 12),
                       ),
                       trailing: Column(
@@ -294,7 +296,9 @@ class PersonDetailsScreen extends ConsumerWidget {
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        'Due ${AppFormatters.formatDate(b.dueDate, pattern: settings.dateFormat)}',
+                        b.dueDate != null
+                            ? 'Due ${AppFormatters.formatDate(b.dueDate!, pattern: settings.dateFormat)}'
+                            : 'No due date',
                         style: const TextStyle(fontSize: 12),
                       ),
                       trailing: Column(

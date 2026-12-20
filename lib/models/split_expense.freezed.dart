@@ -679,7 +679,7 @@ mixin _$SplitExpense {
   Decimal get retainedAmount => throw _privateConstructorUsedError;
   SplitMethod get splitMethod => throw _privateConstructorUsedError;
   DateTime get date => throw _privateConstructorUsedError;
-  DateTime get dueDate => throw _privateConstructorUsedError;
+  DateTime? get dueDate => throw _privateConstructorUsedError;
   List<SplitParticipant> get participants => throw _privateConstructorUsedError;
   List<SplitEntry> get entries => throw _privateConstructorUsedError;
   String get notes => throw _privateConstructorUsedError;
@@ -709,7 +709,7 @@ abstract class $SplitExpenseCopyWith<$Res> {
     @DecimalJsonConverter() Decimal retainedAmount,
     SplitMethod splitMethod,
     DateTime date,
-    DateTime dueDate,
+    DateTime? dueDate,
     List<SplitParticipant> participants,
     List<SplitEntry> entries,
     String notes,
@@ -738,7 +738,7 @@ class _$SplitExpenseCopyWithImpl<$Res, $Val extends SplitExpense>
     Object? retainedAmount = null,
     Object? splitMethod = null,
     Object? date = null,
-    Object? dueDate = null,
+    Object? dueDate = freezed,
     Object? participants = null,
     Object? entries = null,
     Object? notes = null,
@@ -770,10 +770,10 @@ class _$SplitExpenseCopyWithImpl<$Res, $Val extends SplitExpense>
                 ? _value.date
                 : date // ignore: cast_nullable_to_non_nullable
                       as DateTime,
-            dueDate: null == dueDate
+            dueDate: freezed == dueDate
                 ? _value.dueDate
                 : dueDate // ignore: cast_nullable_to_non_nullable
-                      as DateTime,
+                      as DateTime?,
             participants: null == participants
                 ? _value.participants
                 : participants // ignore: cast_nullable_to_non_nullable
@@ -812,7 +812,7 @@ abstract class _$$SplitExpenseImplCopyWith<$Res>
     @DecimalJsonConverter() Decimal retainedAmount,
     SplitMethod splitMethod,
     DateTime date,
-    DateTime dueDate,
+    DateTime? dueDate,
     List<SplitParticipant> participants,
     List<SplitEntry> entries,
     String notes,
@@ -840,7 +840,7 @@ class __$$SplitExpenseImplCopyWithImpl<$Res>
     Object? retainedAmount = null,
     Object? splitMethod = null,
     Object? date = null,
-    Object? dueDate = null,
+    Object? dueDate = freezed,
     Object? participants = null,
     Object? entries = null,
     Object? notes = null,
@@ -872,10 +872,10 @@ class __$$SplitExpenseImplCopyWithImpl<$Res>
             ? _value.date
             : date // ignore: cast_nullable_to_non_nullable
                   as DateTime,
-        dueDate: null == dueDate
+        dueDate: freezed == dueDate
             ? _value.dueDate
             : dueDate // ignore: cast_nullable_to_non_nullable
-                  as DateTime,
+                  as DateTime?,
         participants: null == participants
             ? _value._participants
             : participants // ignore: cast_nullable_to_non_nullable
@@ -907,7 +907,7 @@ class _$SplitExpenseImpl extends _SplitExpense {
     @DecimalJsonConverter() required this.retainedAmount,
     required this.splitMethod,
     required this.date,
-    required this.dueDate,
+    this.dueDate,
     required final List<SplitParticipant> participants,
     final List<SplitEntry> entries = const <SplitEntry>[],
     this.notes = '',
@@ -934,7 +934,7 @@ class _$SplitExpenseImpl extends _SplitExpense {
   @override
   final DateTime date;
   @override
-  final DateTime dueDate;
+  final DateTime? dueDate;
   final List<SplitParticipant> _participants;
   @override
   List<SplitParticipant> get participants {
@@ -1027,7 +1027,7 @@ abstract class _SplitExpense extends SplitExpense {
     @DecimalJsonConverter() required final Decimal retainedAmount,
     required final SplitMethod splitMethod,
     required final DateTime date,
-    required final DateTime dueDate,
+    final DateTime? dueDate,
     required final List<SplitParticipant> participants,
     final List<SplitEntry> entries,
     final String notes,
@@ -1053,7 +1053,7 @@ abstract class _SplitExpense extends SplitExpense {
   @override
   DateTime get date;
   @override
-  DateTime get dueDate;
+  DateTime? get dueDate;
   @override
   List<SplitParticipant> get participants;
   @override

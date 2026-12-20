@@ -309,6 +309,8 @@ mixin _$UserProfile {
   String get email => throw _privateConstructorUsedError;
   String get phone => throw _privateConstructorUsedError;
   String get role => throw _privateConstructorUsedError;
+  AppRole get appRole => throw _privateConstructorUsedError;
+  bool get isActive => throw _privateConstructorUsedError;
   String get bio => throw _privateConstructorUsedError;
   bool get isLoggedIn => throw _privateConstructorUsedError;
 
@@ -335,6 +337,8 @@ abstract class $UserProfileCopyWith<$Res> {
     String email,
     String phone,
     String role,
+    AppRole appRole,
+    bool isActive,
     String bio,
     bool isLoggedIn,
   });
@@ -360,6 +364,8 @@ class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
     Object? email = null,
     Object? phone = null,
     Object? role = null,
+    Object? appRole = null,
+    Object? isActive = null,
     Object? bio = null,
     Object? isLoggedIn = null,
   }) {
@@ -385,6 +391,14 @@ class _$UserProfileCopyWithImpl<$Res, $Val extends UserProfile>
                 ? _value.role
                 : role // ignore: cast_nullable_to_non_nullable
                       as String,
+            appRole: null == appRole
+                ? _value.appRole
+                : appRole // ignore: cast_nullable_to_non_nullable
+                      as AppRole,
+            isActive: null == isActive
+                ? _value.isActive
+                : isActive // ignore: cast_nullable_to_non_nullable
+                      as bool,
             bio: null == bio
                 ? _value.bio
                 : bio // ignore: cast_nullable_to_non_nullable
@@ -414,6 +428,8 @@ abstract class _$$UserProfileImplCopyWith<$Res>
     String email,
     String phone,
     String role,
+    AppRole appRole,
+    bool isActive,
     String bio,
     bool isLoggedIn,
   });
@@ -438,6 +454,8 @@ class __$$UserProfileImplCopyWithImpl<$Res>
     Object? email = null,
     Object? phone = null,
     Object? role = null,
+    Object? appRole = null,
+    Object? isActive = null,
     Object? bio = null,
     Object? isLoggedIn = null,
   }) {
@@ -463,6 +481,14 @@ class __$$UserProfileImplCopyWithImpl<$Res>
             ? _value.role
             : role // ignore: cast_nullable_to_non_nullable
                   as String,
+        appRole: null == appRole
+            ? _value.appRole
+            : appRole // ignore: cast_nullable_to_non_nullable
+                  as AppRole,
+        isActive: null == isActive
+            ? _value.isActive
+            : isActive // ignore: cast_nullable_to_non_nullable
+                  as bool,
         bio: null == bio
             ? _value.bio
             : bio // ignore: cast_nullable_to_non_nullable
@@ -478,16 +504,18 @@ class __$$UserProfileImplCopyWithImpl<$Res>
 
 /// @nodoc
 @JsonSerializable()
-class _$UserProfileImpl implements _UserProfile {
+class _$UserProfileImpl extends _UserProfile {
   const _$UserProfileImpl({
     required this.id,
     required this.name,
     required this.email,
     required this.phone,
     this.role = 'Personal Finance & Lending',
-    this.bio = 'Demo profile for local in-memory ledger management.',
+    this.appRole = AppRole.user,
+    this.isActive = true,
+    this.bio = '',
     this.isLoggedIn = false,
-  });
+  }) : super._();
 
   factory _$UserProfileImpl.fromJson(Map<String, dynamic> json) =>
       _$$UserProfileImplFromJson(json);
@@ -505,6 +533,12 @@ class _$UserProfileImpl implements _UserProfile {
   final String role;
   @override
   @JsonKey()
+  final AppRole appRole;
+  @override
+  @JsonKey()
+  final bool isActive;
+  @override
+  @JsonKey()
   final String bio;
   @override
   @JsonKey()
@@ -512,7 +546,7 @@ class _$UserProfileImpl implements _UserProfile {
 
   @override
   String toString() {
-    return 'UserProfile(id: $id, name: $name, email: $email, phone: $phone, role: $role, bio: $bio, isLoggedIn: $isLoggedIn)';
+    return 'UserProfile(id: $id, name: $name, email: $email, phone: $phone, role: $role, appRole: $appRole, isActive: $isActive, bio: $bio, isLoggedIn: $isLoggedIn)';
   }
 
   @override
@@ -525,6 +559,9 @@ class _$UserProfileImpl implements _UserProfile {
             (identical(other.email, email) || other.email == email) &&
             (identical(other.phone, phone) || other.phone == phone) &&
             (identical(other.role, role) || other.role == role) &&
+            (identical(other.appRole, appRole) || other.appRole == appRole) &&
+            (identical(other.isActive, isActive) ||
+                other.isActive == isActive) &&
             (identical(other.bio, bio) || other.bio == bio) &&
             (identical(other.isLoggedIn, isLoggedIn) ||
                 other.isLoggedIn == isLoggedIn));
@@ -532,8 +569,18 @@ class _$UserProfileImpl implements _UserProfile {
 
   @JsonKey(includeFromJson: false, includeToJson: false)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, id, name, email, phone, role, bio, isLoggedIn);
+  int get hashCode => Object.hash(
+    runtimeType,
+    id,
+    name,
+    email,
+    phone,
+    role,
+    appRole,
+    isActive,
+    bio,
+    isLoggedIn,
+  );
 
   /// Create a copy of UserProfile
   /// with the given fields replaced by the non-null parameter values.
@@ -549,16 +596,19 @@ class _$UserProfileImpl implements _UserProfile {
   }
 }
 
-abstract class _UserProfile implements UserProfile {
+abstract class _UserProfile extends UserProfile {
   const factory _UserProfile({
     required final String id,
     required final String name,
     required final String email,
     required final String phone,
     final String role,
+    final AppRole appRole,
+    final bool isActive,
     final String bio,
     final bool isLoggedIn,
   }) = _$UserProfileImpl;
+  const _UserProfile._() : super._();
 
   factory _UserProfile.fromJson(Map<String, dynamic> json) =
       _$UserProfileImpl.fromJson;
@@ -573,6 +623,10 @@ abstract class _UserProfile implements UserProfile {
   String get phone;
   @override
   String get role;
+  @override
+  AppRole get appRole;
+  @override
+  bool get isActive;
   @override
   String get bio;
   @override

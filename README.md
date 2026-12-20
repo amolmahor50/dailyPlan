@@ -89,6 +89,33 @@ lib/
 
 ---
 
+## Release Builds & Performance Checks
+
+Release builds use tree shaking by default. Keep debug symbols separate so crashes can be read later without shipping them in the app:
+
+- **Android App Bundle (AAB) for Play Store** (R8 minify and resource shrinking are already enabled in `android/app/build.gradle.kts`):
+  ```bash
+  flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+  ```
+- **Android APK for direct install:**
+  ```bash
+  flutter build apk --release --split-per-abi --obfuscate --split-debug-info=build/symbols
+  ```
+- **iOS:**
+  ```bash
+  flutter build ipa --release --obfuscate --split-debug-info=build/symbols
+  ```
+
+Performance checks to run before a release:
+
+1. Test in release mode (`flutter run --release`) on a real low-end Android device.
+2. Open Flutter DevTools and check the FPS and frame chart while scrolling each list.
+3. Record startup time and CPU/RAM use from DevTools.
+4. Check bundle size with `flutter build appbundle --analyze-size` or `flutter build apk --analyze-size`.
+5. Keep images and fonts small: only add assets the app uses, and use SVG for icons.
+
+---
+
 ## Future Backend Integration
 
 See [docs/API_INTEGRATION_GUIDE.md](docs/API_INTEGRATION_GUIDE.md) for step-by-step instructions on replacing the mock repositories with real REST/GraphQL APIs without rewriting any UI screens.

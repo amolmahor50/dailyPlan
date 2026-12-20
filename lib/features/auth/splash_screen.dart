@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme/app_colors.dart';
 
 class _OnboardingSlide {
@@ -30,6 +31,11 @@ class _SplashScreenState extends State<SplashScreen>
     vsync: this,
     duration: const Duration(milliseconds: 650),
   )..forward();
+
+  late final Animation<double> _scaleAnim = CurvedAnimation(
+    parent: _animCtrl,
+    curve: Curves.easeOutBack,
+  );
 
   int _pageIndex = 0;
 
@@ -64,6 +70,14 @@ class _SplashScreenState extends State<SplashScreen>
     super.dispose();
   }
 
+  void _continue() {
+    var hasSession = false;
+    try {
+      hasSession = Supabase.instance.client.auth.currentSession != null;
+    } catch (_) {}
+    context.go(hasSession ? '/dashboard' : '/login');
+  }
+
   void _next() {
     if (_pageIndex < _slides.length - 1) {
       _pageCtrl.nextPage(
@@ -71,7 +85,7 @@ class _SplashScreenState extends State<SplashScreen>
         curve: Curves.easeOut,
       );
     } else {
-      context.go('/login');
+      _continue();
     }
   }
 
@@ -90,7 +104,7 @@ class _SplashScreenState extends State<SplashScreen>
                 child: Align(
                   alignment: Alignment.centerRight,
                   child: TextButton(
-                    onPressed: () => context.go('/login'),
+                    onPressed: _continue,
                     child: const Text(
                       'Skip',
                       style: TextStyle(fontWeight: FontWeight.w600),
@@ -111,10 +125,7 @@ class _SplashScreenState extends State<SplashScreen>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           ScaleTransition(
-                            scale: CurvedAnimation(
-                              parent: _animCtrl,
-                              curve: Curves.easeOutBack,
-                            ),
+                            scale: _scaleAnim,
                             child: Container(
                               width: 88,
                               height: 88,

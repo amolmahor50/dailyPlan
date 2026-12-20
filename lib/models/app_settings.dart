@@ -5,6 +5,11 @@ import '../core/utils/decimal_utils.dart';
 part 'app_settings.freezed.dart';
 part 'app_settings.g.dart';
 
+enum AppRole {
+  admin,
+  user,
+}
+
 @freezed
 class AppSettings with _$AppSettings {
   const factory AppSettings({
@@ -22,16 +27,24 @@ class AppSettings with _$AppSettings {
 
 @freezed
 class UserProfile with _$UserProfile {
+  const UserProfile._();
+
   const factory UserProfile({
     required String id,
     required String name,
     required String email,
     required String phone,
     @Default('Personal Finance & Lending') String role,
-    @Default('Demo profile for local in-memory ledger management.') String bio,
+    @Default(AppRole.user) AppRole appRole,
+    @Default(true) bool isActive,
+    @Default('') String bio,
     @Default(false) bool isLoggedIn,
   }) = _UserProfile;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) =>
       _$UserProfileFromJson(json);
+
+  bool get isAdmin =>
+      appRole == AppRole.admin ||
+      email.trim().toLowerCase() == 'amolmahor50@gmail.com';
 }

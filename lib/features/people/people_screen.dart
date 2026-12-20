@@ -102,6 +102,11 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     final isLoading = ref.watch(isInitialLoadingProvider);
     final currency = ref.watch(settingsProvider).currencyCode;
 
+    // Compute each person's balance once per build, not once per row.
+    final netById = <String, Decimal>{
+      for (final p in people) p.id: _netBalanceForPerson(p.id),
+    };
+
     final query = _searchCtrl.text.trim().toLowerCase();
     final filtered = people.where((p) {
       final matchesQuery =
@@ -111,7 +116,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           p.phone.contains(query);
       if (!matchesQuery) return false;
       if (_balanceFilter == null) return true;
-      final net = _netBalanceForPerson(p.id);
+      final net = netById[p.id] ?? Decimal.zero;
       return switch (_balanceFilter!) {
         _ContactBalanceFilter.receivable => net > Decimal.zero,
         _ContactBalanceFilter.payable => net < Decimal.zero,
@@ -167,16 +172,12 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                       actionLabel: 'Import from Contacts',
                       onAction: _importFromSystemContacts,
                     )
-                  : ListView(
-                      padding: const EdgeInsets.only(bottom: 84),
-                      children: [
-                        FlatSection(
-                          dividerIndent: 68,
-                          children: [
-                            for (final person in filtered)
-                              Builder(
-                                builder: (context) {
-                                  final net = _netBalanceForPerson(person.id);
+                  : FlatListView(
+                      itemCount: filtered.length,
+                      dividerIndent: 68,
+                      itemBuilder: (context, index) {
+                                  final person = filtered[index];
+                                  final net = netById[person.id] ?? Decimal.zero;
                                   final color = net > Decimal.zero
                                       ? AppColors.lent
                                       : (net < Decimal.zero
@@ -239,11 +240,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
                                       ],
                                     ),
                                   );
-                                },
-                              ),
-                          ],
-                        ),
-                      ],
+                      },
                     ),
             ),
           ],

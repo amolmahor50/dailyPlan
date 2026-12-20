@@ -64,7 +64,8 @@ class LendingDetailsScreen extends ConsumerWidget {
         : (accruedInterest - paidInterest);
     final isOverdue =
         record.status != LoanStatus.settled &&
-        record.dueDate.isBefore(DateTime.now());
+        record.dueDate != null &&
+        record.dueDate!.isBefore(DateTime.now());
 
     return Scaffold(
       appBar: AppBar(
@@ -224,10 +225,12 @@ class LendingDetailsScreen extends ConsumerWidget {
                       ),
                       KeyValueRow(
                         label: 'Due Date',
-                        value: AppFormatters.formatDate(
-                          record.dueDate,
-                          pattern: settings.dateFormat,
-                        ),
+                        value: record.dueDate != null
+                            ? AppFormatters.formatDate(
+                                record.dueDate!,
+                                pattern: settings.dateFormat,
+                              )
+                            : 'Not set',
                         valueColor: isOverdue ? AppColors.overdue : null,
                       ),
                       if (record.notes.isNotEmpty) ...[

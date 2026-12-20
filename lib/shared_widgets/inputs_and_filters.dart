@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/theme/app_colors.dart';
 
@@ -97,19 +98,42 @@ class _PillItem extends StatelessWidget {
 }
 
 /// Clean search field with subtle background and zero visual clutter.
-class SearchField extends StatelessWidget {
+/// Debounces [onChanged] so filtering does not run on every keystroke.
+class SearchField extends StatefulWidget {
   const SearchField({
     super.key,
     required this.hint,
     required this.onChanged,
     this.controller,
     this.onClear,
+    this.debounce = const Duration(milliseconds: 250),
   });
 
   final String hint;
   final ValueChanged<String> onChanged;
   final TextEditingController? controller;
   final VoidCallback? onClear;
+  final Duration debounce;
+
+  @override
+  State<SearchField> createState() => _SearchFieldState();
+}
+
+class _SearchFieldState extends State<SearchField> {
+  Timer? _debounceTimer;
+
+  @override
+  void dispose() {
+    _debounceTimer?.cancel();
+    super.dispose();
+  }
+
+  void _handleChanged(String value) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(widget.debounce, () {
+      if (mounted) widget.onChanged(value);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -117,11 +141,11 @@ class SearchField extends StatelessWidget {
     return SizedBox(
       height: 40,
       child: TextField(
-        controller: controller,
-        onChanged: onChanged,
+        controller: widget.controller,
+        onChanged: _handleChanged,
         style: const TextStyle(fontSize: 13),
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: widget.hint,
           hintStyle: const TextStyle(fontSize: 14),
           filled: true,
           fillColor: isDark ? AppColors.darkSurface : AppColors.lightSurface,
@@ -140,10 +164,10 @@ class SearchField extends StatelessWidget {
             maxWidth: 33,
             minHeight: 33,
           ),
-          suffixIcon: onClear != null
+          suffixIcon: widget.onClear != null
               ? IconButton(
                   icon: const Icon(Icons.close_rounded, size: 16),
-                  onPressed: onClear,
+                  onPressed: widget.onClear,
                 )
               : null,
           suffixIconConstraints: const BoxConstraints(

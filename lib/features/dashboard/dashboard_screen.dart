@@ -69,7 +69,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                 confirmLabel: 'Sign Out',
               );
               if (ok && context.mounted) {
-                await ref.read(profileProvider.notifier).logoutDemo();
+                await ref.read(profileProvider.notifier).signOut();
                 if (context.mounted) context.go('/login');
               }
             },
